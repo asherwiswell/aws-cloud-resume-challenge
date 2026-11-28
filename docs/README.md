@@ -1,2 +1,173 @@
-# aws-cloud-resume-challenge
-Serverless résumé website built on AWS using Terraform and CI/CD
+
+# AWS Cloud Resume Challenge
+
+A serverless résumé website built on Amazon Web Services
+(AWS), incorporating cloud infrastructure, security,
+serverless computing, Infrastructure as Code (IaC),
+and CI/CD automation.
+
+## Project Overview
+
+This project is based on the Cloud Resume Challenge
+created by Forrest Brazeal. The goal is to demonstrate
+hands-on cloud computing skills by building, securing,
+deploying, and automating a cloud-hosted résumé website.
+
+This project is part of my professional cloud computing
+portfolio and complements my Bachelor of Science in
+Cloud Computing studies at Western Governors University.
+
+## Project Objectives
+
+- Design and deploy a secure cloud-hosted website.
+- Implement serverless backend infrastructure.
+- Develop a REST API and dynamic visitor counter.
+- Apply AWS security best practices.
+- Automate infrastructure deployment using Terraform.
+- Implement CI/CD pipelines using GitHub Actions.
+- Configure monitoring and logging using CloudWatch.
+
+## Technologies
+
+| Technology | Purpose | Status |
+|---|---|---|
+| HTML | Website structure | Implemented |
+| CSS | Website styling | Implemented |
+| JavaScript | Frontend functionality | In progress |
+| Amazon S3 | Website file storage | Implemented |
+| Amazon CloudFront | Content delivery | Planned |
+| Amazon Route 53 | DNS management | Planned |
+| AWS Certificate Manager | HTTPS certificate | Planned |
+| Amazon DynamoDB | Visitor count storage | Planned |
+| AWS Lambda | Serverless backend | Planned |
+| Amazon API Gateway | REST API | Planned |
+| AWS IAM | Access management | Planned |
+| Amazon CloudWatch | Monitoring and logging | Planned |
+| Python | Backend development | Planned |
+| Terraform | Infrastructure as Code | Planned |
+| GitHub Actions | CI/CD automation | Planned |
+
+## Project Structure
+
+    aws-cloud-resume-challenge/
+    ├── frontend/
+    │   ├── index.html
+    │   ├── styles.css
+    │   └── script.js
+    ├── backend/
+    │   └── lambda_function.py
+    ├── terraform/
+    ├── tests/
+    ├── screenshots/
+    ├── docs/
+    ├── .gitignore
+    └── README.md
+
+## Implementation
+
+### Phase 1 - Project Setup
+
+- Created a public GitHub repository for source control
+  and project documentation.
+- Configured the local development environment using
+  Visual Studio Code and Git.
+- Established an organized project directory structure.
+- Configured an AWS budget to monitor cloud spending.
+- Added a Terraform .gitignore file to prevent sensitive
+  and unnecessary files from being committed.
+
+### Phase 2 - Frontend Development
+
+- Developed a professional résumé website using HTML,
+  CSS, and JavaScript.
+- Implemented responsive styling for desktop and
+  mobile devices.
+- Added professional experience, education,
+  certifications, technical skills, and cloud projects.
+- Added links to GitHub and LinkedIn profiles.
+- Created a placeholder for the serverless visitor counter.
+- Tested website functionality locally before deployment.
+
+### Phase 3 - Amazon S3 Deployment
+
+- Created a private S3 bucket in the us-east-1 region.
+- Uploaded HTML, CSS, and JavaScript website files.
+- Enabled S3 bucket versioning.
+- Configured server-side encryption using SSE-S3.
+- Enabled Block Public Access to prevent unauthorized
+  public access.
+- Verified that direct anonymous access to website
+  objects is denied.
+
+The S3 bucket will serve as a private origin for
+Amazon CloudFront using Origin Access Control (OAC).
+Static website hosting remains disabled.
+
+#### Deployment Screenshots
+
+**S3 Bucket Objects**
+
+![S3 Bucket Objects](screenshots/s3-bucket-objects.png)
+
+**S3 Bucket Permissions**
+
+![S3 Bucket Permissions](screenshots/s3-bucket-permissions.png)
+
+**S3 Bucket Versioning**
+
+![S3 Bucket Versioning](screenshots/s3-bucket-versioning.png)
+
+**Direct Access Denied**
+
+![S3 Access Denied](screenshots/s3-access-denied.png)
+
+## Security Considerations
+
+- S3 Block Public Access is enabled.
+- Website files are encrypted at rest using SSE-S3.
+- Bucket versioning provides protection against
+  accidental overwrites and deletions.
+- Sensitive account information is redacted from
+  public documentation.
+- AWS credentials are not stored in the repository.
+- Least-privilege access policies will be implemented
+  as additional services are deployed.
+
+## Project Progress
+
+- [x] Phase 1 - Project setup
+- [x] Phase 2 - Frontend development
+- [x] Phase 3 - Amazon S3 deployment
+- [ ] Phase 4 - CloudFront and HTTPS
+- [ ] Phase 5 - Custom domain and Route 53
+- [ ] Phase 6 - DynamoDB database
+- [ ] Phase 7 - Python Lambda function
+- [ ] Phase 8 - API Gateway
+- [ ] Phase 9 - JavaScript visitor counter
+- [ ] Phase 10 - Python testing
+- [ ] Phase 11 - Terraform infrastructure
+- [ ] Phase 12 - GitHub Actions CI/CD
+- [ ] Phase 13 - CloudWatch monitoring
+- [ ] Phase 14 - Final documentation
+
+## Skills Demonstrated
+
+- AWS cloud infrastructure
+- Cloud storage configuration
+- Cloud security best practices
+- Frontend web development
+- Git and version control
+- Technical documentation
+- Cloud cost management
+
+## Project Status
+
+Currently in development. This repository will be
+updated as additional AWS services and automation
+features are implemented.
+
+## References
+
+- [Cloud Resume Challenge](https://cloudresumechallenge.dev/)
+- [AWS Documentation](https://docs.aws.amazon.com/)
+- [Terraform Documentation](https://developer.hashicorp.com/terraform/docs)
