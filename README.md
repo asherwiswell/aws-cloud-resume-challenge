@@ -107,19 +107,19 @@ Static website hosting remains disabled.
 
 **S3 Bucket Objects**
 
-![S3 Bucket Objects](main/screenshots/s3-bucket-objects.png)
+![S3 Bucket Objects](screenshots/s3-bucket-objects.png)
 
 **S3 Bucket Permissions**
 
-![S3 Bucket Permissions](main/screenshots/s3-bucket-permissions.png)
+![S3 Bucket Permissions](screenshots/s3-bucket-permissions.png)
 
 **S3 Bucket Versioning**
 
-![S3 Bucket Versioning](main/screenshots/s3-bucket-versioning.png)
+![S3 Bucket Versioning](screenshots/s3-bucket-versioning.png)
 
 **Direct Access Denied**
 
-![S3 Access Denied](main/screenshots/s3-access-denied.png)
+![S3 Access Denied](screenshots/s3-access-denied.png)
 
 ## Security Considerations
 
