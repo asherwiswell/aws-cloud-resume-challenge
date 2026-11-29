@@ -121,6 +121,54 @@ Static website hosting remains disabled.
 
 ![S3 Access Denied](screenshots/s3-access-denied.png)
 
+### Phase 4 - CloudFront and HTTPS
+
+- Created an Amazon CloudFront distribution to deliver
+  website content through a global content delivery network.
+- Configured Amazon S3 as a private origin.
+- Implemented Origin Access Control (OAC) to authenticate
+  CloudFront requests to S3.
+- Configured a least-privilege S3 bucket policy.
+- Enforced HTTPS by redirecting HTTP requests.
+- Configured index.html as the default root object.
+- Verified that the website is publicly accessible through
+  CloudFront while direct S3 access remains restricted.
+- Tested CloudFront cache invalidation after updating
+  website content.
+
+#### Architecture
+
+Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
+
+#### Live Website
+
+[View Resume Website](https://dixgij5rv1nju.cloudfront.net)
+
+#### Deployment Screenshots
+
+**CloudFront Distribution**
+
+![CloudFront Distribution](screenshots/cloudfront-distribution.png)
+
+**CloudFront Origin and OAC**
+
+![CloudFront Origin](screenshots/cloudfront-origin.png)
+
+**S3 Bucket Policy**
+
+![CloudFront Bucket Policy](screenshots/cloudfront-bucket-policy.png)
+
+**Cache Behavior**
+
+![CloudFront Cache Behavior](screenshots/cloudfront-cache-behavior.png)
+
+**Live Website**
+
+![Live Website](screenshots/cloudfront-live-website.png)
+
+
+
+
 ## Security Considerations
 
 - S3 Block Public Access is enabled.
@@ -132,13 +180,18 @@ Static website hosting remains disabled.
 - AWS credentials are not stored in the repository.
 - Least-privilege access policies will be implemented
   as additional services are deployed.
+- CloudFront Origin Access Control restricts origin access.
+- S3 bucket policy grants least-privilege read access
+  to the designated CloudFront distribution.
+- HTTP requests are redirected to HTTPS.
+- CloudFront uses signed requests to access S3.
 
 ## Project Progress
 
 - [x] Phase 1 - Project setup
 - [x] Phase 2 - Frontend development
 - [x] Phase 3 - Amazon S3 deployment
-- [ ] Phase 4 - CloudFront and HTTPS
+- [x] Phase 4 - CloudFront and HTTPS
 - [ ] Phase 5 - Custom domain and Route 53
 - [ ] Phase 6 - DynamoDB database
 - [ ] Phase 7 - Python Lambda function
@@ -159,6 +212,11 @@ Static website hosting remains disabled.
 - Git and version control
 - Technical documentation
 - Cloud cost management
+- Content delivery network configuration
+- Origin Access Control
+- Resource-based IAM policies
+- HTTPS configuration
+- CDN caching
 
 ## Project Status
 
