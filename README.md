@@ -35,13 +35,13 @@ Cloud Computing studies at Western Governors University.
 | CSS | Website styling | Implemented |
 | JavaScript | Frontend functionality | In progress |
 | Amazon S3 | Website file storage | Implemented |
-| Amazon CloudFront | Content delivery | Planned |
-| Amazon Route 53 | DNS management | Planned |
-| AWS Certificate Manager | HTTPS certificate | Planned |
+| Amazon CloudFront | Content delivery | Implemented |
+| Amazon Route 53 | DNS management | Implemented |
+| AWS Certificate Manager | HTTPS certificate | Implemented |
 | Amazon DynamoDB | Visitor count storage | Planned |
 | AWS Lambda | Serverless backend | Planned |
 | Amazon API Gateway | REST API | Planned |
-| AWS IAM | Access management | Planned |
+| AWS IAM | Access management | In progress |
 | Amazon CloudWatch | Monitoring and logging | Planned |
 | Python | Backend development | Planned |
 | Terraform | Infrastructure as Code | Planned |
@@ -133,8 +133,6 @@ Static website hosting remains disabled.
 - Configured index.html as the default root object.
 - Verified that the website is publicly accessible through
   CloudFront while direct S3 access remains restricted.
-- Tested CloudFront cache invalidation after updating
-  website content.
 
 #### Architecture
 
@@ -166,6 +164,48 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 
 ![Live Website](screenshots/cloudfront-live-website.png)
 
+### Phase 5 - Custom Domain, Route 53 and ACM
+
+- Registered a custom domain through Spaceship.com.
+- Created a public hosted zone in Amazon Route 53.
+- Requested a public TLS certificate using AWS
+  Certificate Manager in the us-east-1 region.
+- Configured custom name servers at the external
+  domain registrar to delegate DNS management to AWS.
+- Validated domain ownership using DNS validation.
+- Configured CloudFront alternate domain names.
+- Associated the ACM certificate with CloudFront.
+- Configured Route 53 A and AAAA alias records.
+- Verified DNS resolution using nslookup.
+- Verified HTTP-to-HTTPS redirection using curl.
+- Attached the Route 53 hosted zone to the CloudFront
+  Free pricing plan to minimize operational costs.
+
+#### Deployment Screenshots
+
+**Route 53 Hosted Zone**
+
+![Route 53 Hosted Zone](screenshots/route53-hosted-zone.png)
+
+**ACM Certificate**
+
+![ACM Certificate](screenshots/acm-certificate.png)
+
+**CloudFront Custom Domain**
+
+![CloudFront Custom Domain](screenshots/cloudfront-custom-domain.png)
+
+**Live Website**
+
+![Custom Domain Website](screenshots/custom-domain-website.png)
+
+**DNS Resolution Test**
+
+![DNS Lookup](screenshots/dns-lookup-test.png)
+
+**HTTPS Redirection Test**
+
+![HTTPS Redirect](screenshots/https-redirect-test.png)
 
 
 
@@ -185,6 +225,9 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
   to the designated CloudFront distribution.
 - HTTP requests are redirected to HTTPS.
 - CloudFront uses signed requests to access S3.
+- Custom domain secured using an ACM-managed TLS certificate.
+- DNS validation supports automatic certificate renewal.
+- CloudFront enforces encrypted HTTPS connections.
 
 ## Project Progress
 
@@ -192,7 +235,7 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 - [x] Phase 2 - Frontend development
 - [x] Phase 3 - Amazon S3 deployment
 - [x] Phase 4 - CloudFront and HTTPS
-- [ ] Phase 5 - Custom domain and Route 53
+- [x] Phase 5 - Custom domain and Route 53
 - [ ] Phase 6 - DynamoDB database
 - [ ] Phase 7 - Python Lambda function
 - [ ] Phase 8 - API Gateway
@@ -217,6 +260,9 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 - Resource-based IAM policies
 - HTTPS configuration
 - CDN caching
+- Third-party domain registrar integration
+- DNS delegation and authoritative name servers
+- DNS propagation and troubleshooting
 
 ## Project Status
 
