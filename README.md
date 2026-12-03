@@ -38,7 +38,7 @@ Cloud Computing studies at Western Governors University.
 | Amazon CloudFront | Content delivery | Implemented |
 | Amazon Route 53 | DNS management | Implemented |
 | AWS Certificate Manager | HTTPS certificate | Implemented |
-| Amazon DynamoDB | Visitor count storage | Planned |
+| Amazon DynamoDB | Visitor count storage | Implemented |
 | AWS Lambda | Serverless backend | Planned |
 | Amazon API Gateway | REST API | Planned |
 | AWS IAM | Access management | In progress |
@@ -208,6 +208,34 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 ![HTTPS Redirect](screenshots/https-redirect-test.png)
 
 
+### Phase 6 - Amazon DynamoDB
+
+- Created a DynamoDB NoSQL table in the us-east-1 region.
+- Configured a String partition key named id.
+- Selected on-demand capacity to accommodate unpredictable website traffic.
+- Initialized a visitor counter item with a numeric value of zero.
+- Verified item retrieval using a partition key query.
+- Verified encryption at rest and IAM-controlled access.
+- Prepared the database for integration with AWS Lambda.
+
+#### Deployment Screenshots
+
+**DynamoDB Table**
+
+![DynamoDB Table](screenshots/dynamodb-table.png)
+
+**Capacity Configuration**
+
+![DynamoDB Capacity](screenshots/dynamodb-capacity.png)
+
+**Visitor Counter Item**
+
+![DynamoDB Item](screenshots/dynamodb-item.png)
+
+**DynamoDB Query**
+
+![DynamoDB Query](screenshots/dynamodb-query.png)
+
 
 ## Security Considerations
 
@@ -228,6 +256,9 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 - Custom domain secured using an ACM-managed TLS certificate.
 - DNS validation supports automatic certificate renewal.
 - CloudFront enforces encrypted HTTPS connections.
+- DynamoDB data encrypted at rest.
+- Database access controlled through AWS IAM.
+- No direct database access from the frontend.
 
 ## Project Progress
 
@@ -236,7 +267,7 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 - [x] Phase 3 - Amazon S3 deployment
 - [x] Phase 4 - CloudFront and HTTPS
 - [x] Phase 5 - Custom domain and Route 53
-- [ ] Phase 6 - DynamoDB database
+- [x] Phase 6 - DynamoDB database
 - [ ] Phase 7 - Python Lambda function
 - [ ] Phase 8 - API Gateway
 - [ ] Phase 9 - JavaScript visitor counter
@@ -263,6 +294,13 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 - Third-party domain registrar integration
 - DNS delegation and authoritative name servers
 - DNS propagation and troubleshooting
+- NoSQL database provisioning
+- DynamoDB partition key design
+- DynamoDB JSON data types
+- On-demand capacity configuration
+- Database item creation and retrieval
+- Partition key queries
+- Database security and encryption
 
 ## Project Status
 
