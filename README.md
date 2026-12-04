@@ -40,7 +40,7 @@ Cloud Computing studies at Western Governors University.
 | AWS Certificate Manager | HTTPS certificate | Implemented |
 | Amazon DynamoDB | Visitor count storage | Implemented |
 | AWS Lambda | Serverless backend | Implemented |
-| Amazon API Gateway | REST API | Planned |
+| Amazon API Gateway | HTTP API and Lambda integration | Implemented |
 | AWS IAM | Access management | Implemented |
 | Amazon CloudWatch | Monitoring and logging | In Progress |
 | Python | Backend development | Implemented |
@@ -284,6 +284,56 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 ![CloudWatch Logs](screenshots/lambda-cloudwatch-logs.png)
 
 
+### Phase 8 - Amazon API Gateway
+
+- Created an HTTP API using Amazon API Gateway.
+- Configured a POST route for visitor counter updates.
+- Integrated API Gateway with the Python Lambda function.
+- Configured the default deployment stage with automatic deployment.
+- Configured CORS for the custom website domain.
+- Verified Lambda resource-based invocation permissions.
+- Configured API throttling to reduce excessive request rates.
+- Successfully tested API requests using curl in PowerShell.
+- Verified CORS preflight response headers.
+- Verified persistent counter updates in DynamoDB.
+- Reviewed Lambda execution logs in CloudWatch.
+
+#### Deployment Screenshots
+
+**API Gateway Overview**
+
+![API Gateway](screenshots/api-gateway-overview.png)
+
+**API Routes**
+
+![API Routes](screenshots/api-gateway-routes.png)
+
+**Lambda Integration**
+
+![Lambda Integration](screenshots/api-gateway-integration.png)
+
+**CORS Configuration**
+
+![CORS Configuration](screenshots/api-gateway-cors.png)
+
+**API Throttling**
+
+![API Throttling](screenshots/api-gateway-throttling.png)
+
+**Lambda Invocation Permissions**
+
+![Lambda Permissions](screenshots/lambda-invoke-permission.png)
+
+**Successful API Test**
+
+![API Test](screenshots/api-gateway-test.png)
+
+**CORS Preflight Test**
+
+![CORS Test](screenshots/api-gateway-cors-test.png)
+
+
+
 ## Security Considerations
 
 - S3 Block Public Access is enabled.
@@ -312,6 +362,13 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 - Lambda obtains temporary credentials through its IAM execution role.
 - Backend error details recorded in CloudWatch rather than exposed to users.
 - Lambda function has no public Function URL.
+- Backend exposed through an HTTPS API endpoint.
+- CORS configured for the custom website origins.
+- API throttling configured to limit excessive request rates.
+- API Gateway granted permission to invoke the designated Lambda function.
+- No AWS credentials required in the frontend.
+- DynamoDB access remains controlled through the Lambda execution role.
+- Public API intentionally supports unauthenticated visitor counter requests.
 
 ## Project Progress
 
@@ -322,7 +379,7 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 - [x] Phase 5 - Custom domain and Route 53
 - [x] Phase 6 - DynamoDB database
 - [x] Phase 7 - Python Lambda function
-- [ ] Phase 8 - API Gateway
+- [x] Phase 8 - API Gateway
 - [ ] Phase 9 - JavaScript visitor counter
 - [ ] Phase 10 - Python testing
 - [ ] Phase 11 - Terraform infrastructure
@@ -365,6 +422,15 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 - Python exception handling
 - JSON response formatting
 - CloudWatch logging and troubleshooting
+- Amazon API Gateway configuration
+- HTTP API development
+- HTTP methods and response status codes
+- Serverless API integration
+- Cross-Origin Resource Sharing (CORS)
+- API throttling and rate limiting
+- Lambda resource-based permissions
+- API testing using curl and PowerShell
+- End-to-end backend troubleshooting
 
 ## Project Status
 
