@@ -33,7 +33,7 @@ Cloud Computing studies at Western Governors University.
 |---|---|---|
 | HTML | Website structure | Implemented |
 | CSS | Website styling | Implemented |
-| JavaScript | Frontend functionality | In Progress |
+| JavaScript | Frontend API integration | Implemented |
 | Amazon S3 | Website file storage | Implemented |
 | Amazon CloudFront | Content delivery | Implemented |
 | Amazon Route 53 | DNS management | Implemented |
@@ -333,6 +333,46 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 ![CORS Test](screenshots/api-gateway-cors-test.png)
 
 
+### Phase 9 - JavaScript Visitor Counter
+
+- Integrated the frontend with Amazon API Gateway using JavaScript.
+- Implemented asynchronous HTTP requests using the Fetch API.
+- Configured dynamic visitor counter updates.
+- Implemented JSON response parsing and validation.
+- Implemented loading states and graceful error handling.
+- Deployed updated frontend files to Amazon S3.
+- Performed CloudFront cache invalidation.
+- Verified API requests using browser Developer Tools.
+- Verified end-to-end integration with Lambda and DynamoDB.
+- Tested frontend behavior during simulated API failure.
+- Maintained private database access through IAM-controlled backend services.
+
+#### Deployment Screenshots
+
+**Live Visitor Counter**
+
+![Live Visitor Counter](screenshots/visitor-counter-live.png)
+
+**Browser Network Request**
+
+![Network Request](screenshots/visitor-counter-network.png)
+
+**API Response**
+
+![API Response](screenshots/visitor-counter-response.png)
+
+**DynamoDB Visitor Count**
+
+![DynamoDB Counter](screenshots/visitor-counter-dynamodb.png)
+
+**CloudWatch Execution Logs**
+
+![CloudWatch Logs](screenshots/visitor-counter-cloudwatch.png)
+
+**Frontend Error Handling**
+
+![Error Handling](screenshots/visitor-counter-error-handling.png)
+
 
 ## Security Considerations
 
@@ -369,6 +409,12 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 - No AWS credentials required in the frontend.
 - DynamoDB access remains controlled through the Lambda execution role.
 - Public API intentionally supports unauthenticated visitor counter requests.
+- Frontend communicates with backend through an HTTPS API.
+- No AWS credentials embedded in frontend source code.
+- No direct frontend access to DynamoDB.
+- API responses validated before updating the website.
+- Backend error details are not displayed to website visitors.
+- Public visitor counter API uses best-effort throttling.
 
 ## Project Progress
 
@@ -380,7 +426,7 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 - [x] Phase 6 - DynamoDB database
 - [x] Phase 7 - Python Lambda function
 - [x] Phase 8 - API Gateway
-- [ ] Phase 9 - JavaScript visitor counter
+- [x] Phase 9 - JavaScript visitor counter
 - [ ] Phase 10 - Python testing
 - [ ] Phase 11 - Terraform infrastructure
 - [ ] Phase 12 - GitHub Actions CI/CD
@@ -431,6 +477,15 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 - Lambda resource-based permissions
 - API testing using curl and PowerShell
 - End-to-end backend troubleshooting
+- JavaScript asynchronous programming
+- Fetch API integration
+- JSON response parsing and validation
+- DOM manipulation
+- Frontend exception handling
+- Browser Developer Tools
+- End-to-end serverless application integration
+- Application failure testing
+- Full-stack cloud troubleshooting
 
 ## Project Status
 
