@@ -33,17 +33,18 @@ Cloud Computing studies at Western Governors University.
 |---|---|---|
 | HTML | Website structure | Implemented |
 | CSS | Website styling | Implemented |
-| JavaScript | Frontend functionality | In progress |
+| JavaScript | Frontend functionality | In Progress |
 | Amazon S3 | Website file storage | Implemented |
 | Amazon CloudFront | Content delivery | Implemented |
 | Amazon Route 53 | DNS management | Implemented |
 | AWS Certificate Manager | HTTPS certificate | Implemented |
 | Amazon DynamoDB | Visitor count storage | Implemented |
-| AWS Lambda | Serverless backend | Planned |
+| AWS Lambda | Serverless backend | Implemented |
 | Amazon API Gateway | REST API | Planned |
-| AWS IAM | Access management | In progress |
-| Amazon CloudWatch | Monitoring and logging | Planned |
-| Python | Backend development | Planned |
+| AWS IAM | Access management | Implemented |
+| Amazon CloudWatch | Monitoring and logging | In Progress |
+| Python | Backend development | Implemented |
+| Boto3 | AWS SDK for Python | Implemented |
 | Terraform | Infrastructure as Code | Planned |
 | GitHub Actions | CI/CD automation | Planned |
 
@@ -237,6 +238,52 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 ![DynamoDB Query](screenshots/dynamodb-query.png)
 
 
+### Phase 7 - AWS Lambda and Python
+
+- Created a custom least-privilege IAM policy for DynamoDB access.
+- Configured a dedicated Lambda execution role.
+- Configured IAM trust relationships for the Lambda service.
+- Created a serverless Lambda function using Python.
+- Integrated DynamoDB using the Boto3 AWS SDK.
+- Configured environment variables for application settings.
+- Implemented atomic visitor counter updates.
+- Implemented exception handling and application logging.
+- Successfully tested Lambda function execution.
+- Verified persistent visitor counter updates in DynamoDB.
+- Reviewed execution logs in Amazon CloudWatch.
+- Configured CloudWatch log retention to minimize storage costs.
+
+#### Deployment Screenshots
+
+**IAM Policy**
+
+![IAM Policy](screenshots/iam-dynamodb-policy.png)
+
+**Lambda Execution Role**
+
+![Lambda Role](screenshots/iam-lambda-role.png)
+
+**Lambda Function**
+
+![Lambda Function](screenshots/lambda-function.png)
+
+**Environment Variables**
+
+![Environment Variables](screenshots/lambda-environment-variables.png)
+
+**Successful Lambda Test**
+
+![Lambda Test](screenshots/lambda-test-success.png)
+
+**Updated DynamoDB Counter**
+
+![Updated Counter](screenshots/dynamodb-updated-counter.png)
+
+**CloudWatch Logs**
+
+![CloudWatch Logs](screenshots/lambda-cloudwatch-logs.png)
+
+
 ## Security Considerations
 
 - S3 Block Public Access is enabled.
@@ -259,6 +306,12 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 - DynamoDB data encrypted at rest.
 - Database access controlled through AWS IAM.
 - No direct database access from the frontend.
+- Dedicated Lambda execution role with least-privilege permissions.
+- DynamoDB permissions restricted to UpdateItem on the designated table.
+- No hardcoded AWS credentials in application source code.
+- Lambda obtains temporary credentials through its IAM execution role.
+- Backend error details recorded in CloudWatch rather than exposed to users.
+- Lambda function has no public Function URL.
 
 ## Project Progress
 
@@ -268,7 +321,7 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 - [x] Phase 4 - CloudFront and HTTPS
 - [x] Phase 5 - Custom domain and Route 53
 - [x] Phase 6 - DynamoDB database
-- [ ] Phase 7 - Python Lambda function
+- [x] Phase 7 - Python Lambda function
 - [ ] Phase 8 - API Gateway
 - [ ] Phase 9 - JavaScript visitor counter
 - [ ] Phase 10 - Python testing
@@ -301,6 +354,17 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 - Database item creation and retrieval
 - Partition key queries
 - Database security and encryption
+- Serverless application development
+- Python backend programming
+- AWS SDK integration using Boto3
+- IAM policy and execution role configuration
+- Least-privilege access management
+- IAM trust relationships
+- Environment variable configuration
+- Atomic database operations
+- Python exception handling
+- JSON response formatting
+- CloudWatch logging and troubleshooting
 
 ## Project Status
 
