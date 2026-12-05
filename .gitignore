@@ -1,3 +1,20 @@
+# Python virtual environments
+.venv/
+venv/
+
+# Python cache files
+__pycache__/
+*.pyc
+
+# Testing artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+
+# Environment variables
+.env
+
 # Local .terraform directories
 .terraform/
 

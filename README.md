@@ -47,6 +47,10 @@ Cloud Computing studies at Western Governors University.
 | Boto3 | AWS SDK for Python | Implemented |
 | Terraform | Infrastructure as Code | Planned |
 | GitHub Actions | CI/CD automation | Planned |
+| pytest | Automated Python testing | Implemented |
+| Moto | AWS service mocking | Implemented |
+| pytest-cov | Python code coverage analysis | Implemented |
+
 
 ## Project Structure
 
@@ -56,13 +60,45 @@ Cloud Computing studies at Western Governors University.
     │   ├── styles.css
     │   └── script.js
     ├── backend/
+    │   ├── __init__.py
     │   └── lambda_function.py
     ├── terraform/
     ├── tests/
+    │   └── test_lambda_function.py
     ├── screenshots/
     ├── docs/
     ├── .gitignore
+    ├── requirements-dev.txt
     └── README.md
+
+
+## Local Testing
+
+The backend includes automated Python tests using pytest
+and Moto. AWS services are mocked locally, so no AWS
+credentials or deployed infrastructure are required.
+
+### Setup
+
+Create and activate a Python virtual environment.
+
+Install the testing dependencies:
+
+    python -m pip install -r requirements-dev.txt
+
+Run the automated tests:
+
+    python -m pytest -v
+
+Generate a code coverage report:
+
+    python -m pytest --cov=backend --cov-report=term-missing
+
+The tests validate successful execution, visitor counter
+increments, JSON response formatting, and database
+exception handling.
+
+
 
 ## Implementation
 
@@ -374,47 +410,98 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 ![Error Handling](screenshots/visitor-counter-error-handling.png)
 
 
+### Phase 10 - Python Unit Testing
+
+- Configured an isolated Python virtual environment.
+- Installed and documented Python testing dependencies.
+- Implemented automated testing using pytest.
+- Mocked AWS DynamoDB services using Moto.
+- Configured reusable pytest fixtures.
+- Verified successful Lambda function execution.
+- Tested persistent visitor counter increments.
+- Validated JSON response formatting.
+- Simulated database failures to verify exception handling.
+- Generated Python code coverage reports.
+- Prepared automated tests for future CI/CD integration.
+- Executed tests without modifying production AWS resources.
+
+#### Deployment Screenshots
+
+**Python Virtual Environment**
+
+![Virtual Environment](screenshots/python-virtual-environment.png)
+
+**Successful Unit Tests**
+
+![Pytest Results](screenshots/pytest-success.png)
+
+**Code Coverage**
+
+![Code Coverage](screenshots/pytest-coverage.png)
+
+**HTML Coverage Report**
+
+![HTML Coverage](screenshots/pytest-html-coverage.png)
+
+
+
 ## Security Considerations
+
+### Storage and Data Protection
 
 - S3 Block Public Access is enabled.
 - Website files are encrypted at rest using SSE-S3.
-- Bucket versioning provides protection against
-  accidental overwrites and deletions.
-- Sensitive account information is redacted from
-  public documentation.
-- AWS credentials are not stored in the repository.
-- Least-privilege access policies will be implemented
-  as additional services are deployed.
-- CloudFront Origin Access Control restricts origin access.
-- S3 bucket policy grants least-privilege read access
-  to the designated CloudFront distribution.
+- S3 bucket versioning supports recovery from accidental
+  overwrites and deletions.
+- DynamoDB data is encrypted at rest.
+
+### Network and Transport Security
+
+- CloudFront Origin Access Control (OAC) uses signed
+  requests to securely access the private S3 bucket.
+- S3 bucket policy restricts CloudFront read access to
+  the designated distribution.
 - HTTP requests are redirected to HTTPS.
-- CloudFront uses signed requests to access S3.
 - Custom domain secured using an ACM-managed TLS certificate.
 - DNS validation supports automatic certificate renewal.
-- CloudFront enforces encrypted HTTPS connections.
-- DynamoDB data encrypted at rest.
-- Database access controlled through AWS IAM.
+- Frontend communicates with the backend through an HTTPS API.
+
+### Identity and Access Management
+
+- Least-privilege IAM policies restrict service permissions.
+- Dedicated Lambda execution role grants DynamoDB UpdateItem
+  permission only on the designated table.
+- Lambda obtains temporary AWS credentials through its
+  IAM execution role.
+- API Gateway is granted permission to invoke the
+  designated Lambda function.
 - No direct database access from the frontend.
-- Dedicated Lambda execution role with least-privilege permissions.
-- DynamoDB permissions restricted to UpdateItem on the designated table.
-- No hardcoded AWS credentials in application source code.
-- Lambda obtains temporary credentials through its IAM execution role.
-- Backend error details recorded in CloudWatch rather than exposed to users.
+- No AWS credentials stored in the repository or
+  hardcoded in application source code.
+
+### API and Application Security
+
 - Lambda function has no public Function URL.
-- Backend exposed through an HTTPS API endpoint.
 - CORS configured for the custom website origins.
-- API throttling configured to limit excessive request rates.
-- API Gateway granted permission to invoke the designated Lambda function.
-- No AWS credentials required in the frontend.
-- DynamoDB access remains controlled through the Lambda execution role.
-- Public API intentionally supports unauthenticated visitor counter requests.
-- Frontend communicates with backend through an HTTPS API.
-- No AWS credentials embedded in frontend source code.
-- No direct frontend access to DynamoDB.
+- API throttling provides best-effort protection against
+  excessive request rates.
+- Public API intentionally supports unauthenticated
+  visitor counter requests.
 - API responses validated before updating the website.
-- Backend error details are not displayed to website visitors.
-- Public visitor counter API uses best-effort throttling.
+- Backend error details recorded in CloudWatch rather
+  than exposed to website visitors.
+
+### Testing and Development Security
+
+- Automated tests use mocked AWS services, eliminating
+  the need for production AWS credentials or database access.
+- Backend exception handling verified through
+  simulated failures.
+- Virtual environments and local environment files
+  excluded from version control.
+- Sensitive account information redacted from
+  public documentation.
+
 
 ## Project Progress
 
@@ -427,65 +514,94 @@ Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
 - [x] Phase 7 - Python Lambda function
 - [x] Phase 8 - API Gateway
 - [x] Phase 9 - JavaScript visitor counter
-- [ ] Phase 10 - Python testing
+- [x] Phase 10 - Python testing
 - [ ] Phase 11 - Terraform infrastructure
 - [ ] Phase 12 - GitHub Actions CI/CD
 - [ ] Phase 13 - CloudWatch monitoring
 - [ ] Phase 14 - Final documentation
 
+
 ## Skills Demonstrated
 
-- AWS cloud infrastructure
-- Cloud storage configuration
-- Cloud security best practices
-- Frontend web development
-- Git and version control
-- Technical documentation
-- Cloud cost management
-- Content delivery network configuration
-- Origin Access Control
-- Resource-based IAM policies
-- HTTPS configuration
-- CDN caching
+### Cloud Infrastructure and Networking
+
+- AWS cloud infrastructure provisioning and configuration
+- Amazon S3 storage and versioning configuration
+- CloudFront CDN configuration and cache management
+- CloudFront Origin Access Control (OAC)
+- HTTPS and TLS certificate configuration
 - Third-party domain registrar integration
-- DNS delegation and authoritative name servers
+- DNS delegation and authoritative name server configuration
 - DNS propagation and troubleshooting
-- NoSQL database provisioning
+- Cloud cost management and budget monitoring
+
+### Cloud Security and Identity Management
+
+- Cloud security best practices
+- IAM policy and execution role configuration
+- IAM trust relationships
+- Resource-based access policies
+- Least-privilege access management
+- Temporary AWS credentials and service authentication
+- Data encryption at rest and in transit
+- Secure frontend and backend architecture
+
+### Database Management
+
+- NoSQL database provisioning and operations
 - DynamoDB partition key design
 - DynamoDB JSON data types
 - On-demand capacity configuration
-- Database item creation and retrieval
-- Partition key queries
-- Database security and encryption
-- Serverless application development
+- Database queries and item management
+- Atomic database operations
+
+### Serverless and Backend Development
+
+- Serverless application development using AWS Lambda
 - Python backend programming
 - AWS SDK integration using Boto3
-- IAM policy and execution role configuration
-- Least-privilege access management
-- IAM trust relationships
 - Environment variable configuration
-- Atomic database operations
 - Python exception handling
-- JSON response formatting
-- CloudWatch logging and troubleshooting
-- Amazon API Gateway configuration
-- HTTP API development
+- JSON serialization, parsing, and validation
+- Amazon API Gateway configuration and integration
 - HTTP methods and response status codes
-- Serverless API integration
 - Cross-Origin Resource Sharing (CORS)
 - API throttling and rate limiting
-- Lambda resource-based permissions
-- API testing using curl and PowerShell
-- End-to-end backend troubleshooting
+
+### Frontend Development
+
+- HTML and CSS web development
 - JavaScript asynchronous programming
 - Fetch API integration
-- JSON response parsing and validation
 - DOM manipulation
-- Frontend exception handling
+- Frontend error handling and loading states
+- Dynamic frontend and backend integration
+
+### Testing and Quality Assurance
+
+- Automated Python testing using pytest
+- Pytest fixtures and assertions
+- AWS service mocking using Moto
+- Unit testing and mocked service integration testing
+- Python virtual environment management
+- Dependency management
+- Code coverage analysis
+- Exception handling and failure simulation
+- Test environment isolation
+
+### Monitoring and Troubleshooting
+
+- Amazon CloudWatch logging and log retention
 - Browser Developer Tools
-- End-to-end serverless application integration
-- Application failure testing
-- Full-stack cloud troubleshooting
+- API testing using curl and PowerShell
+- End-to-end cloud application troubleshooting
+
+### Development and Documentation
+
+- Git and GitHub version control
+- Technical documentation
+- CI/CD test preparation
+
 
 ## Project Status
 
