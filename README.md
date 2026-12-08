@@ -1,9 +1,9 @@
 # AWS Cloud Resume Challenge
 
-![AWS](https://img.shields.io/badge/AWS-Cloud-FF9900)
-![Terraform](https://img.shields.io/badge/Terraform-Infrastructure%20as%20Code-844FBA)
+![AWS](https://img.shields.io/badge/AWS-232F3E?style=for-the-badge)
+![Terraform](https://img.shields.io/badge/Terraform-844FBA?style=for-the-badge&logo=terraform&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-Backend-3776AB)
-![JavaScript](https://img.shields.io/badge/JavaScript-Frontend-F7DF1E)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![pytest](https://img.shields.io/badge/pytest-Testing-0A9EDC)
 ![Status](https://img.shields.io/badge/Status-In%20Development-blue)
 
