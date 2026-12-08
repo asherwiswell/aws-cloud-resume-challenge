@@ -1,616 +1,334 @@
-
 # AWS Cloud Resume Challenge
 
-A serverless résumé website built on Amazon Web Services
-(AWS), incorporating cloud infrastructure, security,
-serverless computing, Infrastructure as Code (IaC),
-and CI/CD automation.
+![AWS](https://img.shields.io/badge/AWS-Cloud-FF9900)
+![Terraform](https://img.shields.io/badge/Terraform-Infrastructure%20as%20Code-844FBA)
+![Python](https://img.shields.io/badge/Python-Backend-3776AB)
+![JavaScript](https://img.shields.io/badge/JavaScript-Frontend-F7DF1E)
+![pytest](https://img.shields.io/badge/pytest-Testing-0A9EDC)
+![Status](https://img.shields.io/badge/Status-In%20Development-blue)
 
 ## Project Overview
 
-This project is based on the Cloud Resume Challenge
-created by Forrest Brazeal. The goal is to demonstrate
-hands-on cloud computing skills by building, securing,
-deploying, and automating a cloud-hosted résumé website.
+A secure, serverless résumé website built on Amazon Web Services (AWS), incorporating cloud infrastructure, networking, identity and access management, serverless computing, automated testing, and Infrastructure as Code (IaC).
 
-This project is part of my professional cloud computing
-portfolio and complements my Bachelor of Science in
-Cloud Computing studies at Western Governors University.
+This project is based on the Cloud Resume Challenge created by Forrest Brazeal and demonstrates practical cloud computing skills through the design, deployment, security, troubleshooting, and management of a live cloud application.
 
-## Project Objectives
+This project is part of my professional cloud computing portfolio and complements my Bachelor of Science in Cloud Computing studies at Western Governors University.
 
-- Design and deploy a secure cloud-hosted website.
-- Implement serverless backend infrastructure.
-- Develop a REST API and dynamic visitor counter.
-- Apply AWS security best practices.
-- Automate infrastructure deployment using Terraform.
-- Implement CI/CD pipelines using GitHub Actions.
-- Configure monitoring and logging using CloudWatch.
+**Live website:** [https://asherwiswell.com](https://asherwiswell.com)
 
-## Technologies
+![Live Resume Website](screenshots/dns/custom-domain-website.png)
+
+## Key Accomplishments
+
+- Designed and deployed a secure, serverless website using AWS.
+- Configured private S3 storage with CloudFront Origin Access Control.
+- Implemented custom DNS, TLS certificates, and HTTPS connectivity.
+- Developed a Python-based serverless visitor counter using Lambda, API Gateway, and DynamoDB.
+- Implemented least-privilege IAM policies and resource-based access controls.
+- Developed automated Python tests using pytest and Moto.
+- Migrated 28 existing AWS resources into Terraform management without destroying existing infrastructure.
+- Diagnosed and resolved infrastructure configuration discrepancies and application integration issues.
+- Verified infrastructure consistency through a final Terraform execution plan containing no changes.
+
+## Cloud Architecture
+
+```mermaid
+flowchart TD
+    U[Website Visitor]
+    DNS[Amazon Route 53]
+    CF[Amazon CloudFront]
+    ACM[AWS Certificate Manager]
+    S3[Private Amazon S3 Bucket]
+    API[Amazon API Gateway]
+    L[AWS Lambda - Python]
+    DB[Amazon DynamoDB]
+    IAM[AWS IAM]
+    CW[Amazon CloudWatch]
+
+    U -. DNS Resolution .-> DNS
+    DNS -. Alias Records .-> CF
+    U -->|HTTPS| CF
+    ACM -. TLS Certificate .-> CF
+    CF -->|Signed OAC Requests| S3
+    U -->|HTTPS POST - Visitor Counter| API
+    API -->|Lambda Invocation| L
+    L -->|Atomic Counter Update| DB
+    IAM -. Execution Role and Permissions .-> L
+    L -->|Execution Logs| CW
+```
+
+The frontend is delivered through CloudFront using a private S3 origin. JavaScript running in the visitor's browser communicates with an HTTPS API, which invokes a Python Lambda function to update the visitor counter stored in DynamoDB.
+
+The visitor counter records successful counter requests rather than unique website visitors.
+
+## Technologies Used
 
 | Technology | Purpose | Status |
 |---|---|---|
-| HTML | Website structure | Implemented |
-| CSS | Website styling | Implemented |
-| JavaScript | Frontend API integration | Implemented |
-| Amazon S3 | Website file storage | Implemented |
-| Amazon CloudFront | Content delivery | Implemented |
+| HTML, CSS, JavaScript | Responsive frontend and API integration | Implemented |
+| Amazon S3 | Private website storage | Implemented |
+| Amazon CloudFront | Content delivery and origin security | Implemented |
 | Amazon Route 53 | DNS management | Implemented |
-| AWS Certificate Manager | HTTPS certificate | Implemented |
-| Amazon DynamoDB | Visitor count storage | Implemented |
-| AWS Lambda | Serverless backend | Implemented |
+| AWS Certificate Manager | TLS certificate management | Implemented |
+| Amazon DynamoDB | NoSQL visitor counter storage | Implemented |
+| AWS Lambda | Serverless backend processing | Implemented |
 | Amazon API Gateway | HTTP API and Lambda integration | Implemented |
-| AWS IAM | Access management | Implemented |
-| Amazon CloudWatch | Monitoring and logging | In Progress |
-| Python | Backend development | Implemented |
-| Boto3 | AWS SDK for Python | Implemented |
-| Terraform | Infrastructure as Code | Planned |
+| AWS IAM | Identity and access management | Implemented |
+| AWS WAF | CloudFront-associated web protection | Implemented |
+| Amazon CloudWatch | Application logging and log retention | Implemented |
+| Python and Boto3 | Backend development and AWS integration | Implemented |
+| pytest, Moto, pytest-cov | Automated testing and code coverage | Implemented |
+| Terraform | Infrastructure as Code | Implemented |
+| Git and GitHub | Source control and documentation | Implemented |
 | GitHub Actions | CI/CD automation | Planned |
-| pytest | Automated Python testing | Implemented |
-| Moto | AWS service mocking | Implemented |
-| pytest-cov | Python code coverage analysis | Implemented |
+| CloudWatch Alarms | Infrastructure and application monitoring | Planned |
 
+## Infrastructure as Code
 
-## Project Structure
+The existing AWS infrastructure was transitioned from manual provisioning to Terraform management using an incremental resource adoption strategy.
 
-    aws-cloud-resume-challenge/
-    ├── frontend/
-    │   ├── index.html
-    │   ├── styles.css
-    │   └── script.js
-    ├── backend/
-    │   ├── __init__.py
-    │   └── lambda_function.py
-    ├── terraform/
-    ├── tests/
-    │   └── test_lambda_function.py
-    ├── screenshots/
-    ├── docs/
-    ├── .gitignore
-    ├── requirements-dev.txt
-    └── README.md
+Rather than recreating deployed infrastructure, existing resources were discovered using the AWS CLI, represented in Terraform configuration files, and imported into Terraform state.
 
+Execution plans were reviewed before applying changes to minimize the risk of unintended infrastructure modifications.
 
-## Local Testing
+| Infrastructure Metric | Result |
+|---|---:|
+| Terraform-managed resources | 28 |
+| Terraform data sources | 2 |
+| Terraform outputs | 11 |
+| Existing resources destroyed during migration | 0 |
+| Final configuration validation | Successful |
+| Final infrastructure plan | No changes |
 
-The backend includes automated Python tests using pytest
-and Moto. AWS services are mocked locally, so no AWS
-credentials or deployed infrastructure are required.
+![Terraform Final Validation](screenshots/terraform/validation/terraform-final-no-changes.png)
 
-### Setup
+Terraform configurations are organized by AWS service and use implicit resource dependencies, reusable references, lifecycle protection for selected critical resources, and provider dependency management.
 
-Create and activate a Python virtual environment.
+Terraform currently uses local state. State files, saved execution plans, credentials, and generated deployment packages are excluded from version control.
 
-Install the testing dependencies:
+The external domain registration, CloudFront pricing subscription, associated WAF configuration, frontend website objects, and live DynamoDB counter data remain outside the current Terraform management scope.
 
-    python -m pip install -r requirements-dev.txt
-
-Run the automated tests:
-
-    python -m pytest -v
-
-Generate a code coverage report:
-
-    python -m pytest --cov=backend --cov-report=term-missing
-
-The tests validate successful execution, visitor counter
-increments, JSON response formatting, and database
-exception handling.
-
-
-
-## Implementation
-
-### Phase 1 - Project Setup
-
-- Created a public GitHub repository for source control
-  and project documentation.
-- Configured the local development environment using
-  Visual Studio Code and Git.
-- Established an organized project directory structure.
-- Configured an AWS budget to monitor cloud spending.
-- Added a Terraform .gitignore file to prevent sensitive
-  and unnecessary files from being committed.
-
-### Phase 2 - Frontend Development
-
-- Developed a professional résumé website using HTML,
-  CSS, and JavaScript.
-- Implemented responsive styling for desktop and
-  mobile devices.
-- Added professional experience, education,
-  certifications, technical skills, and cloud projects.
-- Added links to GitHub and LinkedIn profiles.
-- Created a placeholder for the serverless visitor counter.
-- Tested website functionality locally before deployment.
-
-### Phase 3 - Amazon S3 Deployment
-
-- Created a private S3 bucket in the us-east-1 region.
-- Uploaded HTML, CSS, and JavaScript website files.
-- Enabled S3 bucket versioning.
-- Configured server-side encryption using SSE-S3.
-- Enabled Block Public Access to prevent unauthorized
-  public access.
-- Verified that direct anonymous access to website
-  objects is denied.
-
-The S3 bucket will serve as a private origin for
-Amazon CloudFront using Origin Access Control (OAC).
-Static website hosting remains disabled.
-
-#### Deployment Screenshots
-
-**S3 Bucket Objects**
-
-![S3 Bucket Objects](screenshots/s3-bucket-objects.png)
-
-**S3 Bucket Permissions**
-
-![S3 Bucket Permissions](screenshots/s3-bucket-permissions.png)
-
-**S3 Bucket Versioning**
-
-![S3 Bucket Versioning](screenshots/s3-bucket-versioning.png)
-
-**Direct Access Denied**
-
-![S3 Access Denied](screenshots/s3-access-denied.png)
-
-### Phase 4 - CloudFront and HTTPS
-
-- Created an Amazon CloudFront distribution to deliver
-  website content through a global content delivery network.
-- Configured Amazon S3 as a private origin.
-- Implemented Origin Access Control (OAC) to authenticate
-  CloudFront requests to S3.
-- Configured a least-privilege S3 bucket policy.
-- Enforced HTTPS by redirecting HTTP requests.
-- Configured index.html as the default root object.
-- Verified that the website is publicly accessible through
-  CloudFront while direct S3 access remains restricted.
-
-#### Architecture
-
-Website Visitor -> HTTPS -> CloudFront -> OAC -> Private S3
-
-#### Live Website
-
-[View Resume Website](https://dixgij5rv1nju.cloudfront.net)
-
-#### Deployment Screenshots
-
-**CloudFront Distribution**
-
-![CloudFront Distribution](screenshots/cloudfront-distribution.png)
-
-**CloudFront Origin and OAC**
-
-![CloudFront Origin](screenshots/cloudfront-origin.png)
-
-**S3 Bucket Policy**
-
-![CloudFront Bucket Policy](screenshots/cloudfront-bucket-policy.png)
-
-**Cache Behavior**
-
-![CloudFront Cache Behavior](screenshots/cloudfront-cache-behavior.png)
-
-**Live Website**
-
-![Live Website](screenshots/cloudfront-live-website.png)
-
-### Phase 5 - Custom Domain, Route 53 and ACM
-
-- Registered a custom domain through Spaceship.com.
-- Created a public hosted zone in Amazon Route 53.
-- Requested a public TLS certificate using AWS
-  Certificate Manager in the us-east-1 region.
-- Configured custom name servers at the external
-  domain registrar to delegate DNS management to AWS.
-- Validated domain ownership using DNS validation.
-- Configured CloudFront alternate domain names.
-- Associated the ACM certificate with CloudFront.
-- Configured Route 53 A and AAAA alias records.
-- Verified DNS resolution using nslookup.
-- Verified HTTP-to-HTTPS redirection using curl.
-- Attached the Route 53 hosted zone to the CloudFront
-  Free pricing plan to minimize operational costs.
-
-#### Deployment Screenshots
-
-**Route 53 Hosted Zone**
-
-![Route 53 Hosted Zone](screenshots/route53-hosted-zone.png)
-
-**ACM Certificate**
-
-![ACM Certificate](screenshots/acm-certificate.png)
-
-**CloudFront Custom Domain**
-
-![CloudFront Custom Domain](screenshots/cloudfront-custom-domain.png)
-
-**Live Website**
-
-![Custom Domain Website](screenshots/custom-domain-website.png)
-
-**DNS Resolution Test**
-
-![DNS Lookup](screenshots/dns-lookup-test.png)
-
-**HTTPS Redirection Test**
-
-![HTTPS Redirect](screenshots/https-redirect-test.png)
-
-
-### Phase 6 - Amazon DynamoDB
-
-- Created a DynamoDB NoSQL table in the us-east-1 region.
-- Configured a String partition key named id.
-- Selected on-demand capacity to accommodate unpredictable website traffic.
-- Initialized a visitor counter item with a numeric value of zero.
-- Verified item retrieval using a partition key query.
-- Verified encryption at rest and IAM-controlled access.
-- Prepared the database for integration with AWS Lambda.
-
-#### Deployment Screenshots
-
-**DynamoDB Table**
-
-![DynamoDB Table](screenshots/dynamodb-table.png)
-
-**Capacity Configuration**
-
-![DynamoDB Capacity](screenshots/dynamodb-capacity.png)
-
-**Visitor Counter Item**
-
-![DynamoDB Item](screenshots/dynamodb-item.png)
-
-**DynamoDB Query**
-
-![DynamoDB Query](screenshots/dynamodb-query.png)
-
-
-### Phase 7 - AWS Lambda and Python
-
-- Created a custom least-privilege IAM policy for DynamoDB access.
-- Configured a dedicated Lambda execution role.
-- Configured IAM trust relationships for the Lambda service.
-- Created a serverless Lambda function using Python.
-- Integrated DynamoDB using the Boto3 AWS SDK.
-- Configured environment variables for application settings.
-- Implemented atomic visitor counter updates.
-- Implemented exception handling and application logging.
-- Successfully tested Lambda function execution.
-- Verified persistent visitor counter updates in DynamoDB.
-- Reviewed execution logs in Amazon CloudWatch.
-- Configured CloudWatch log retention to minimize storage costs.
-
-#### Deployment Screenshots
-
-**IAM Policy**
-
-![IAM Policy](screenshots/iam-dynamodb-policy.png)
-
-**Lambda Execution Role**
-
-![Lambda Role](screenshots/iam-lambda-role.png)
-
-**Lambda Function**
-
-![Lambda Function](screenshots/lambda-function.png)
-
-**Environment Variables**
-
-![Environment Variables](screenshots/lambda-environment-variables.png)
-
-**Successful Lambda Test**
-
-![Lambda Test](screenshots/lambda-test-success.png)
-
-**Updated DynamoDB Counter**
-
-![Updated Counter](screenshots/dynamodb-updated-counter.png)
-
-**CloudWatch Logs**
-
-![CloudWatch Logs](screenshots/lambda-cloudwatch-logs.png)
-
-
-### Phase 8 - Amazon API Gateway
-
-- Created an HTTP API using Amazon API Gateway.
-- Configured a POST route for visitor counter updates.
-- Integrated API Gateway with the Python Lambda function.
-- Configured the default deployment stage with automatic deployment.
-- Configured CORS for the custom website domain.
-- Verified Lambda resource-based invocation permissions.
-- Configured API throttling to reduce excessive request rates.
-- Successfully tested API requests using curl in PowerShell.
-- Verified CORS preflight response headers.
-- Verified persistent counter updates in DynamoDB.
-- Reviewed Lambda execution logs in CloudWatch.
-
-#### Deployment Screenshots
-
-**API Gateway Overview**
-
-![API Gateway](screenshots/api-gateway-overview.png)
-
-**API Routes**
-
-![API Routes](screenshots/api-gateway-routes.png)
-
-**Lambda Integration**
-
-![Lambda Integration](screenshots/api-gateway-integration.png)
-
-**CORS Configuration**
-
-![CORS Configuration](screenshots/api-gateway-cors.png)
-
-**API Throttling**
-
-![API Throttling](screenshots/api-gateway-throttling.png)
-
-**Lambda Invocation Permissions**
-
-![Lambda Permissions](screenshots/lambda-invoke-permission.png)
-
-**Successful API Test**
-
-![API Test](screenshots/api-gateway-test.png)
-
-**CORS Preflight Test**
-
-![CORS Test](screenshots/api-gateway-cors-test.png)
-
-
-### Phase 9 - JavaScript Visitor Counter
-
-- Integrated the frontend with Amazon API Gateway using JavaScript.
-- Implemented asynchronous HTTP requests using the Fetch API.
-- Configured dynamic visitor counter updates.
-- Implemented JSON response parsing and validation.
-- Implemented loading states and graceful error handling.
-- Deployed updated frontend files to Amazon S3.
-- Performed CloudFront cache invalidation.
-- Verified API requests using browser Developer Tools.
-- Verified end-to-end integration with Lambda and DynamoDB.
-- Tested frontend behavior during simulated API failure.
-- Maintained private database access through IAM-controlled backend services.
-
-#### Deployment Screenshots
-
-**Live Visitor Counter**
-
-![Live Visitor Counter](screenshots/visitor-counter-live.png)
-
-**Browser Network Request**
-
-![Network Request](screenshots/visitor-counter-network.png)
-
-**API Response**
-
-![API Response](screenshots/visitor-counter-response.png)
-
-**DynamoDB Visitor Count**
-
-![DynamoDB Counter](screenshots/visitor-counter-dynamodb.png)
-
-**CloudWatch Execution Logs**
-
-![CloudWatch Logs](screenshots/visitor-counter-cloudwatch.png)
-
-**Frontend Error Handling**
-
-![Error Handling](screenshots/visitor-counter-error-handling.png)
-
-
-### Phase 10 - Python Unit Testing
-
-- Configured an isolated Python virtual environment.
-- Installed and documented Python testing dependencies.
-- Implemented automated testing using pytest.
-- Mocked AWS DynamoDB services using Moto.
-- Configured reusable pytest fixtures.
-- Verified successful Lambda function execution.
-- Tested persistent visitor counter increments.
-- Validated JSON response formatting.
-- Simulated database failures to verify exception handling.
-- Generated Python code coverage reports.
-- Prepared automated tests for future CI/CD integration.
-- Executed tests without modifying production AWS resources.
-
-#### Deployment Screenshots
-
-**Python Virtual Environment**
-
-![Virtual Environment](screenshots/python-virtual-environment.png)
-
-**Successful Unit Tests**
-
-![Pytest Results](screenshots/pytest-success.png)
-
-**Code Coverage**
-
-![Code Coverage](screenshots/pytest-coverage.png)
-
-**HTML Coverage Report**
-
-![HTML Coverage](screenshots/pytest-html-coverage.png)
-
-
+**Detailed documentation:** [Terraform Infrastructure as Code](docs/11-terraform.md)
 
 ## Security Considerations
 
 ### Storage and Data Protection
 
-- S3 Block Public Access is enabled.
-- Website files are encrypted at rest using SSE-S3.
-- S3 bucket versioning supports recovery from accidental
-  overwrites and deletions.
-- DynamoDB data is encrypted at rest.
+- Private S3 bucket with Block Public Access enabled.
+- Server-side encryption using SSE-S3.
+- S3 bucket versioning for recovery from accidental overwrites and deletions.
+- DynamoDB encryption at rest and deletion protection.
 
 ### Network and Transport Security
 
-- CloudFront Origin Access Control (OAC) uses signed
-  requests to securely access the private S3 bucket.
-- S3 bucket policy restricts CloudFront read access to
-  the designated distribution.
-- HTTP requests are redirected to HTTPS.
-- Custom domain secured using an ACM-managed TLS certificate.
-- DNS validation supports automatic certificate renewal.
-- Frontend communicates with the backend through an HTTPS API.
+- CloudFront Origin Access Control using signed requests.
+- S3 bucket policy restricted to the designated CloudFront distribution.
+- HTTP-to-HTTPS redirection.
+- ACM-managed TLS certificate with DNS validation.
+- HTTPS communication between the frontend and backend.
+- Existing CloudFront WAF association preserved.
 
 ### Identity and Access Management
 
-- Least-privilege IAM policies restrict service permissions.
-- Dedicated Lambda execution role grants DynamoDB UpdateItem
-  permission only on the designated table.
-- Lambda obtains temporary AWS credentials through its
-  IAM execution role.
-- API Gateway is granted permission to invoke the
-  designated Lambda function.
+- Dedicated Lambda execution role.
+- Least-privilege DynamoDB permissions restricted to the designated table.
+- Temporary AWS credentials through IAM role assumption.
+- Resource-based Lambda invocation permissions for API Gateway.
 - No direct database access from the frontend.
-- No AWS credentials stored in the repository or
-  hardcoded in application source code.
+- No hardcoded AWS credentials in application source code.
 
 ### API and Application Security
 
-- Lambda function has no public Function URL.
-- CORS configured for the custom website origins.
-- API throttling provides best-effort protection against
-  excessive request rates.
-- Public API intentionally supports unauthenticated
-  visitor counter requests.
-- API responses validated before updating the website.
-- Backend error details recorded in CloudWatch rather
-  than exposed to website visitors.
+- No public Lambda Function URL.
+- CORS configured for both custom website origins.
+- API throttling to reduce excessive request rates.
+- JSON response validation and graceful frontend error handling.
+- Backend exception details recorded in CloudWatch.
 
-### Testing and Development Security
+The visitor counter API intentionally permits unauthenticated requests. CORS controls browser-based cross-origin access, while throttling provides best-effort rate limiting. Neither is a substitute for API authentication.
 
-- Automated tests use mocked AWS services, eliminating
-  the need for production AWS credentials or database access.
-- Backend exception handling verified through
-  simulated failures.
-- Virtual environments and local environment files
-  excluded from version control.
-- Sensitive account information redacted from
-  public documentation.
+### Development and Infrastructure Security
 
+- Automated testing using mocked AWS services.
+- Temporary MFA-authenticated credentials used during Terraform implementation.
+- Terraform state and saved execution plans excluded from version control.
+- Local environment files and generated deployment packages excluded from version control.
+- Lifecycle destruction protection for selected critical infrastructure resources.
 
-## Project Progress
+## Automated Testing
 
-- [x] Phase 1 - Project setup
-- [x] Phase 2 - Frontend development
-- [x] Phase 3 - Amazon S3 deployment
-- [x] Phase 4 - CloudFront and HTTPS
-- [x] Phase 5 - Custom domain and Route 53
-- [x] Phase 6 - DynamoDB database
-- [x] Phase 7 - Python Lambda function
-- [x] Phase 8 - API Gateway
-- [x] Phase 9 - JavaScript visitor counter
-- [x] Phase 10 - Python testing
-- [ ] Phase 11 - Terraform infrastructure
-- [ ] Phase 12 - GitHub Actions CI/CD
-- [ ] Phase 13 - CloudWatch monitoring
-- [ ] Phase 14 - Final documentation
+The Python backend includes automated tests using pytest and Moto. AWS services are mocked locally, allowing tests to run without production AWS credentials or deployed infrastructure.
 
+Testing covers:
+
+- Successful Lambda function execution.
+- Persistent visitor counter increments.
+- JSON response formatting.
+- Database exception handling.
+- Application behavior during simulated failures.
+- Python code coverage analysis.
+
+![Automated Python Tests](screenshots/testing/pytest-success.png)
+
+### Run Tests Locally
+
+From the project root, create a Python virtual environment:
+
+```powershell
+py -m venv .venv
+```
+
+Install testing dependencies:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+```
+
+Run automated tests:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+Generate a code coverage report:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest --cov=backend --cov-report=term-missing
+```
+
+**Detailed documentation:** [Python Unit Testing](docs/10-python-testing.md)
+
+## Troubleshooting Highlights
+
+### API Gateway CORS Issue
+
+During infrastructure validation, the visitor counter was found to work on the primary domain but not the www subdomain.
+
+The issue was traced to the API Gateway CORS configuration, which permitted only the primary website origin.
+
+The Terraform configuration was updated to allow both origins. The change was reviewed, applied, and verified through end-to-end browser testing.
+
+**Skills demonstrated:** API troubleshooting, CORS, browser Developer Tools, Terraform configuration management, and controlled infrastructure changes.
+
+### Lambda Deployment Package Integrity
+
+During Terraform adoption, the existing Lambda deployment package was downloaded and compared with the local Python source code.
+
+SHA-256 hashes and source code comparisons were used to verify integrity. The Terraform Archive provider was then configured to generate deployment packages from the local source.
+
+A controlled Lambda redeployment was performed and application functionality was verified.
+
+**Skills demonstrated:** AWS CLI, package management, SHA-256 integrity verification, Terraform providers, and serverless deployment troubleshooting.
+
+### CloudFront Configuration Reconciliation
+
+An initial Terraform import plan identified an unintended change to the existing CloudFront origin configuration.
+
+The Terraform configuration was reconciled with the deployed Origin Access Control configuration before applying the import.
+
+The resulting execution plan imported both CloudFront resources without modifying the deployed infrastructure.
+
+**Skills demonstrated:** Terraform execution plan analysis, configuration reconciliation, infrastructure adoption, and change management.
+
+### DNS and Custom Domain Integration
+
+A custom domain was registered through an external registrar and integrated with AWS Route 53.
+
+DNS delegation, certificate validation, IPv4 and IPv6 alias records, and HTTPS connectivity were configured and verified using DNS lookup and HTTP testing tools.
+
+**Skills demonstrated:** DNS management, authoritative name servers, TLS certificates, domain delegation, and network troubleshooting.
+
+## Project Structure
+
+```text
+aws-cloud-resume-challenge/
+├── frontend/
+│   ├── index.html
+│   ├── styles.css
+│   └── script.js
+├── backend/
+│   ├── __init__.py
+│   └── lambda_function.py
+├── terraform/
+│   ├── versions.tf
+│   ├── providers.tf
+│   ├── variables.tf
+│   ├── dynamodb.tf
+│   ├── s3.tf
+│   ├── iam.tf
+│   ├── lambda.tf
+│   ├── cloudwatch.tf
+│   ├── api_gateway.tf
+│   ├── acm.tf
+│   ├── route53.tf
+│   ├── cloudfront.tf
+│   ├── imports.tf
+│   └── outputs.tf
+├── tests/
+│   └── test_lambda_function.py
+├── docs/
+│   └── terraform/
+├── screenshots/
+│   └── terraform/
+├── .gitignore
+├── requirements-dev.txt
+└── README.md
+```
+
+## Implementation Documentation
+
+Detailed implementation procedures, configuration screenshots, and verification results are organized by project phase.
+
+| Phase | Documentation | Status |
+|---|---|---|
+| 1 | [Project Setup](docs/01-project-setup.md) | Complete |
+| 2 | [Frontend Development](docs/02-frontend.md) | Complete |
+| 3 | [Amazon S3 Deployment](docs/03-s3-storage.md) | Complete |
+| 4 | [CloudFront and HTTPS](docs/04-cloudfront.md) | Complete |
+| 5 | [Custom Domain, Route 53 and ACM](docs/05-custom-domain.md) | Complete |
+| 6 | [Amazon DynamoDB](docs/06-dynamodb.md) | Complete |
+| 7 | [AWS Lambda and Python](docs/07-lambda.md) | Complete |
+| 8 | [Amazon API Gateway](docs/08-api-gateway.md) | Complete |
+| 9 | [JavaScript Visitor Counter](docs/09-visitor-counter.md) | Complete |
+| 10 | [Python Unit Testing](docs/10-python-testing.md) | Complete |
+| 11 | [Terraform Infrastructure as Code](docs/11-terraform.md) | Complete |
+| 12 | GitHub Actions CI/CD | Planned |
+| 13 | CloudWatch Monitoring and Alarms | Planned |
+| 14 | Final Documentation and Project Review | Planned |
 
 ## Skills Demonstrated
 
-### Cloud Infrastructure and Networking
-
-- AWS cloud infrastructure provisioning and configuration
-- Amazon S3 storage and versioning configuration
-- CloudFront CDN configuration and cache management
-- CloudFront Origin Access Control (OAC)
-- HTTPS and TLS certificate configuration
-- Third-party domain registrar integration
-- DNS delegation and authoritative name server configuration
-- DNS propagation and troubleshooting
-- Cloud cost management and budget monitoring
-
-### Cloud Security and Identity Management
-
-- Cloud security best practices
-- IAM policy and execution role configuration
-- IAM trust relationships
-- Resource-based access policies
-- Least-privilege access management
-- Temporary AWS credentials and service authentication
-- Data encryption at rest and in transit
-- Secure frontend and backend architecture
-
-### Database Management
-
-- NoSQL database provisioning and operations
-- DynamoDB partition key design
-- DynamoDB JSON data types
-- On-demand capacity configuration
-- Database queries and item management
-- Atomic database operations
-
-### Serverless and Backend Development
-
-- Serverless application development using AWS Lambda
-- Python backend programming
-- AWS SDK integration using Boto3
-- Environment variable configuration
-- Python exception handling
-- JSON serialization, parsing, and validation
-- Amazon API Gateway configuration and integration
-- HTTP methods and response status codes
-- Cross-Origin Resource Sharing (CORS)
-- API throttling and rate limiting
-
-### Frontend Development
-
-- HTML and CSS web development
-- JavaScript asynchronous programming
-- Fetch API integration
-- DOM manipulation
-- Frontend error handling and loading states
-- Dynamic frontend and backend integration
-
-### Testing and Quality Assurance
-
-- Automated Python testing using pytest
-- Pytest fixtures and assertions
-- AWS service mocking using Moto
-- Unit testing and mocked service integration testing
-- Python virtual environment management
-- Dependency management
-- Code coverage analysis
-- Exception handling and failure simulation
-- Test environment isolation
-
-### Monitoring and Troubleshooting
-
-- Amazon CloudWatch logging and log retention
-- Browser Developer Tools
-- API testing using curl and PowerShell
-- End-to-end cloud application troubleshooting
-
-### Development and Documentation
-
-- Git and GitHub version control
-- Technical documentation
-- CI/CD test preparation
-
+| Category | Technical Skills |
+|---|---|
+| Cloud Infrastructure | AWS resource provisioning, serverless architecture, CDN configuration, cloud cost management |
+| Networking | DNS, HTTPS, TLS certificates, DNS delegation, HTTP troubleshooting |
+| Cloud Security | IAM policies, trust relationships, least privilege, encryption, resource-based policies |
+| Infrastructure as Code | Terraform imports, state management, execution plans, dependency management, drift detection |
+| Backend Development | Python, Boto3, Lambda, HTTP APIs, JSON, exception handling |
+| Database Management | DynamoDB, NoSQL design, partition keys, atomic updates |
+| Frontend Development | HTML, CSS, JavaScript, Fetch API, asynchronous programming |
+| Testing | pytest, Moto, fixtures, assertions, code coverage, failure simulation |
+| Monitoring and Troubleshooting | CloudWatch logs, AWS CLI, PowerShell, curl, browser Developer Tools |
+| Development Practices | Git, GitHub, dependency management, technical documentation, controlled deployments |
 
 ## Project Status
 
-Currently in development. This repository will be
-updated as additional AWS services and automation
-features are implemented.
+**11 of 14 implementation phases completed.**
+
+Upcoming improvements:
+
+- Automated frontend and backend deployment workflows using GitHub Actions.
+- Automated testing within CI/CD pipelines.
+- Secure CI/CD authentication to AWS.
+- CloudWatch alarms and monitoring.
+- Final architecture and security review.
 
 ## References
 
 - [Cloud Resume Challenge](https://cloudresumechallenge.dev/)
 - [AWS Documentation](https://docs.aws.amazon.com/)
 - [Terraform Documentation](https://developer.hashicorp.com/terraform/docs)
+- [Python Documentation](https://docs.python.org/3/)
+- [pytest Documentation](https://docs.pytest.org/)
+- [Moto Documentation](https://docs.getmoto.org/)
