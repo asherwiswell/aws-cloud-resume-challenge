@@ -16,7 +16,7 @@ locals {
         Condition = {
           StringEquals = {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-            "token.actions.githubusercontent.com:sub" = "repo:asherwiswell/aws-cloud-resume-challenge:ref:refs/heads/main"
+            "token.actions.githubusercontent.com:sub" = "repo:asherwiswell@13938223/aws-cloud-resume-challenge@1475996902:ref:refs/heads/main"
           }
         }
       }
