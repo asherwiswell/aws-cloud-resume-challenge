@@ -1,0 +1,66 @@
+name: Deploy Frontend
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/deploy-frontend.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy Frontend to Amazon S3
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.ref == 'refs/heads/main'
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Validate frontend files
+        run: |
+          test -s frontend/index.html
+          test -s frontend/styles.css
+          test -s frontend/script.js
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_FRONTEND_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: GitHubActionsFrontend
+          role-duration-seconds: 900
+
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
+
+      - name: Deploy frontend files to S3
+        env:
+          S3_BUCKET_NAME: ${{ vars.S3_BUCKET_NAME }}
+        run: |
+          aws s3 sync frontend/ "s3://${S3_BUCKET_NAME}/" --no-progress
+
+      - name: Verify deployed files
+        env:
+          S3_BUCKET_NAME: ${{ vars.S3_BUCKET_NAME }}
+        run: |
+          aws s3api head-object --bucket "$S3_BUCKET_NAME" --key index.html
+          aws s3api head-object --bucket "$S3_BUCKET_NAME" --key styles.css
+          aws s3api head-object --bucket "$S3_BUCKET_NAME" --key script.js
