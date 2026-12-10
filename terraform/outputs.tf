@@ -60,3 +60,13 @@ output "cloudwatch_log_group_name" {
   description = "CloudWatch log group for the Lambda function"
   value       = aws_cloudwatch_log_group.visitor_counter.name
 }
+
+output "github_frontend_role_arn" {
+  description = "IAM role ARN for GitHub Actions frontend deployment"
+  value       = aws_iam_role.github_frontend.arn
+}
+
+output "github_backend_role_arn" {
+  description = "IAM role ARN for GitHub Actions backend deployment"
+  value       = aws_iam_role.github_backend.arn
+}
