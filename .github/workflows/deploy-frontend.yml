@@ -64,3 +64,28 @@ jobs:
           aws s3api head-object --bucket "$S3_BUCKET_NAME" --key index.html
           aws s3api head-object --bucket "$S3_BUCKET_NAME" --key styles.css
           aws s3api head-object --bucket "$S3_BUCKET_NAME" --key script.js
+
+      - name: Create CloudFront invalidation
+        id: invalidate
+        env:
+          DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+        run: |
+          INVALIDATION_ID=$(aws cloudfront create-invalidation \
+            --distribution-id "$DISTRIBUTION_ID" \
+            --paths "/*" \
+            --query 'Invalidation.Id' \
+            --output text)
+
+          echo "Invalidation ID: $INVALIDATION_ID"
+          echo "invalidation_id=$INVALIDATION_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Wait for CloudFront invalidation
+        env:
+          DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+          INVALIDATION_ID: ${{ steps.invalidate.outputs.invalidation_id }}
+        run: |
+          aws cloudfront wait invalidation-completed \
+            --distribution-id "$DISTRIBUTION_ID" \
+            --id "$INVALIDATION_ID"
+
+          echo "CloudFront cache invalidation completed successfully."
