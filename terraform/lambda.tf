@@ -45,4 +45,11 @@ resource "aws_lambda_function" "visitor_counter" {
     log_format = "Text"
     log_group  = aws_cloudwatch_log_group.visitor_counter.name
   }
+
+  lifecycle {
+    ignore_changes = [
+      filename,
+      source_code_hash
+    ]
+  }
 }
