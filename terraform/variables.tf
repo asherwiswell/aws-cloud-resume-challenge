@@ -2,7 +2,7 @@
 variable "aws_region" {
   description = "AWS region used for the Cloud Resume Challenge"
   type        = string
-  default     =                   "us-east-1"
+  default     = "us-east-1"
 }
 
 variable "project_name" {
