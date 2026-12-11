@@ -7,6 +7,12 @@
 ![pytest](https://img.shields.io/badge/pytest-Testing-0A9EDC)
 ![Status](https://img.shields.io/badge/Status-In%20Development-blue)
 
+[![Python Tests](https://github.com/asherwiswell/aws-cloud-resume-challenge/actions/workflows/python-tests.yml/badge.svg?branch=main)](https://github.com/asherwiswell/aws-cloud-resume-challenge/actions/workflows/python-tests.yml)
+[![Frontend Deployment](https://github.com/asherwiswell/aws-cloud-resume-challenge/actions/workflows/deploy-frontend.yml/badge.svg?branch=main)](https://github.com/asherwiswell/aws-cloud-resume-challenge/actions/workflows/deploy-frontend.yml)
+[![Backend Deployment](https://github.com/asherwiswell/aws-cloud-resume-challenge/actions/workflows/deploy-backend.yml/badge.svg?branch=main)](https://github.com/asherwiswell/aws-cloud-resume-challenge/actions/workflows/deploy-backend.yml)
+[![Terraform Validation](https://github.com/asherwiswell/aws-cloud-resume-challenge/actions/workflows/terraform-validation.yml/badge.svg?branch=main)](https://github.com/asherwiswell/aws-cloud-resume-challenge/actions/workflows/terraform-validation.yml)
+
+
 ## Project Overview
 
 A secure, serverless résumé website built on Amazon Web Services (AWS), incorporating cloud infrastructure, networking, identity and access management, serverless computing, automated testing, and Infrastructure as Code (IaC).
@@ -14,6 +20,16 @@ A secure, serverless résumé website built on Amazon Web Services (AWS), incorp
 This project is based on the Cloud Resume Challenge created by Forrest Brazeal and demonstrates practical cloud computing skills through the design, deployment, security, troubleshooting, and management of a live cloud application.
 
 This project is part of my professional cloud computing portfolio and complements my Bachelor of Science in Cloud Computing studies at Western Governors University.
+
+The project implements automated CI/CD pipelines using GitHub
+Actions to perform Python unit testing, code coverage reporting,
+frontend deployment, backend deployment, CloudFront cache
+invalidation, and Terraform configuration validation.
+
+AWS deployments authenticate through OpenID Connect (OIDC)
+using temporary credentials and resource-specific IAM roles,
+eliminating the need to store long-lived AWS access keys in GitHub.
+
 
 **Live website:** [https://asherwiswell.com](https://asherwiswell.com)
 
@@ -30,6 +46,11 @@ This project is part of my professional cloud computing portfolio and complement
 - Migrated 28 existing AWS resources into Terraform management without destroying existing infrastructure.
 - Diagnosed and resolved infrastructure configuration discrepancies and application integration issues.
 - Verified infrastructure consistency through a final Terraform execution plan containing no changes.
+- Provisioned seven additional Terraform-managed resources to support secure CI/CD authentication and deployment.
+- Implemented four GitHub Actions workflows for automated testing, frontend and backend deployment, and Terraform validation.
+- Configured GitHub OIDC federation with temporary AWS credentials and separate resource-specific deployment roles.
+- Verified automated CloudFront cache invalidation and Lambda deployment.
+- Demonstrated that failed backend tests prevent deployment and that Terraform formatting errors are detected automatically.
 
 ## Cloud Architecture
 
@@ -81,7 +102,8 @@ The visitor counter records successful counter requests rather than unique websi
 | pytest, Moto, pytest-cov | Automated testing and code coverage | Implemented |
 | Terraform | Infrastructure as Code | Implemented |
 | Git and GitHub | Source control and documentation | Implemented |
-| GitHub Actions | CI/CD automation | Planned |
+| GitHub Actions | CI/CD automation | Implemented |
+| GitHub OIDC and AWS STS | Identity federation and temporary deployment credentials | Implemented |
 | CloudWatch Alarms | Infrastructure and application monitoring | Planned |
 
 ## Infrastructure as Code
@@ -94,9 +116,11 @@ Execution plans were reviewed before applying changes to minimize the risk of un
 
 | Infrastructure Metric | Result |
 |---|---:|
-| Terraform-managed resources | 28 |
+| Existing AWS resources adopted into Terraform | 28 |
+| Additional CI/CD resources provisioned | 7 |
+| Terraform-managed resources | 35 |
 | Terraform data sources | 2 |
-| Terraform outputs | 11 |
+| Terraform outputs | 13 |
 | Existing resources destroyed during migration | 0 |
 | Final configuration validation | Successful |
 | Final infrastructure plan | No changes |
@@ -105,11 +129,77 @@ Execution plans were reviewed before applying changes to minimize the risk of un
 
 Terraform configurations are organized by AWS service and use implicit resource dependencies, reusable references, lifecycle protection for selected critical resources, and provider dependency management.
 
+Terraform manages infrastructure and Lambda configuration, while GitHub Actions manages frontend files and routine Lambda code deployments. Lambda lifecycle settings prevent Terraform from reverting routine application package changes.
+
 Terraform currently uses local state. State files, saved execution plans, credentials, and generated deployment packages are excluded from version control.
 
-The external domain registration, CloudFront pricing subscription, associated WAF configuration, frontend website objects, and live DynamoDB counter data remain outside the current Terraform management scope.
+The external domain registration, CloudFront pricing subscription, associated WAF configuration, frontend website objects, routine Lambda code deployments, and live DynamoDB counter data remain outside the current Terraform management scope.
 
 **Detailed documentation:** [Terraform Infrastructure as Code](docs/11-terraform.md)
+
+## Continuous Integration and Continuous Deployment
+
+GitHub Actions provides automated testing, application
+deployment, and infrastructure configuration validation.
+
+### Automated Workflows
+
+| Workflow | Responsibility |
+|---|---|
+| Python Tests | Unit testing and code coverage reporting |
+| Frontend Deployment | S3 deployment and CloudFront cache invalidation |
+| Backend Deployment | Python testing and Lambda code deployment |
+| Terraform Validation | Infrastructure formatting and configuration validation |
+
+### CI/CD Architecture
+
+```mermaid
+flowchart TD
+    A[GitHub Repository] --> B[GitHub Actions]
+
+    B --> C[Python Tests and Coverage]
+    B --> D[Frontend Deployment]
+    B --> E[Backend Deployment]
+    B --> F[Terraform Validation]
+
+    D --> G[AWS OIDC Frontend Role]
+    G --> H[Amazon S3]
+    H --> I[CloudFront Invalidation]
+
+    E --> J[Python Unit Tests]
+    J -->|Passed| K[AWS OIDC Backend Role]
+    J -->|Failed| L[Deployment Skipped]
+    K --> M[AWS Lambda]
+```
+
+### Deployment Security
+
+- Temporary AWS authentication through GitHub OIDC
+- Repository-specific and branch-specific IAM trust policies
+- Separate frontend and backend deployment IAM roles
+- No permanent AWS access keys stored in GitHub
+- Automated testing before backend deployment
+- Separation of infrastructure and application management
+
+### Workflow Execution and Safety
+
+- Path-based triggers limit automatic workflow execution to relevant changes.
+- Python testing and Terraform validation also run on relevant pull requests.
+- Production deployments are restricted to the main branch.
+- Backend tests run on Python 3.13 to match the Lambda runtime.
+- Deployment jobs use concurrency controls to prevent overlapping deployments of the same component.
+- Terraform validation checks formatting and configuration without AWS credentials or infrastructure changes.
+- Automated Terraform plan and apply are intentionally excluded while state remains locally managed.
+
+Controlled failure testing confirmed that failed backend tests skip Lambda deployment and that incorrect Terraform formatting fails the validation workflow. Both pipelines were restored successfully after testing.
+
+### Deployment Verification
+
+![Successful Backend CI/CD Pipeline](screenshots/cicd/github-actions-backend-deploy-success.png)
+
+Detailed implementation, troubleshooting, and pipeline safety
+testing are documented in
+[Phase 12 — CI/CD](docs/12-cicd.md).
 
 ## Security Considerations
 
@@ -134,6 +224,10 @@ The external domain registration, CloudFront pricing subscription, associated WA
 - Dedicated Lambda execution role.
 - Least-privilege DynamoDB permissions restricted to the designated table.
 - Temporary AWS credentials through IAM role assumption.
+- GitHub OIDC federation using short-lived AWS STS credentials.
+- Exact repository and main branch trust conditions using immutable GitHub identifiers.
+- Separate frontend and backend deployment roles with resource-specific permissions.
+- No long-lived AWS access keys stored in GitHub.
 - Resource-based Lambda invocation permissions for API Gateway.
 - No direct database access from the frontend.
 - No hardcoded AWS credentials in application source code.
@@ -155,6 +249,17 @@ The visitor counter API intentionally permits unauthenticated requests. CORS con
 - Terraform state and saved execution plans excluded from version control.
 - Local environment files and generated deployment packages excluded from version control.
 - Lifecycle destruction protection for selected critical infrastructure resources.
+- OIDC token permissions restricted to deployment jobs.
+- Repository checkout credentials are not persisted by CI/CD workflows.
+- Automated backend testing enforced before Lambda deployment.
+- Credential-free Terraform formatting and configuration validation.
+- Committed Terraform provider lock file with Windows and Linux checksums.
+- Separation of infrastructure management from application code deployment.
+- Production deployment jobs restricted to the main branch.
+
+### Current Security Limitations
+
+Both deployment roles trust the same repository and main branch identity rather than individual workflows. GitHub Actions dependencies use major-version tags rather than immutable commit SHAs. Terraform state remains local, and automated rollback is not implemented. These are opportunities for future hardening.
 
 ## Automated Testing
 
@@ -239,10 +344,40 @@ DNS delegation, certificate validation, IPv4 and IPv6 alias records, and HTTPS c
 
 **Skills demonstrated:** DNS management, authoritative name servers, TLS certificates, domain delegation, and network troubleshooting.
 
+### Cross-Platform Python Dependencies
+
+The Python testing workflow failed on Ubuntu because the development dependency file included the Windows-only `pywin32` package. A platform-specific environment marker was added so the package is installed only on Windows.
+
+**Skills demonstrated:** Python dependency management, cross-platform compatibility, and CI troubleshooting.
+
+### GitHub Actions Runtime Compatibility
+
+Node.js runtime deprecation warnings were resolved by updating affected GitHub Actions to Node.js 24-compatible versions.
+
+**Skills demonstrated:** CI/CD dependency maintenance and runtime compatibility troubleshooting.
+
+### GitHub OIDC Authentication Failure
+
+AWS STS initially rejected the GitHub Actions role assumption request. Selected OIDC token claims were inspected without exposing the token, revealing that the subject included immutable GitHub owner and repository identifiers. The Terraform-managed trust policy was updated to match the exact subject without relaxing the repository or branch restrictions.
+
+**Skills demonstrated:** Identity federation, IAM trust policy troubleshooting, OIDC token claim analysis, and controlled Terraform updates.
+
+### Terraform Provider Checksum Mismatch
+
+Terraform validation failed on the Linux runner because the installed provider packages did not match the checksums recorded in the dependency lock file. Provider checksums were generated for Windows and Linux AMD64 using `terraform providers lock`, preserving the existing provider versions and read-only lock file enforcement in CI.
+
+**Skills demonstrated:** Terraform provider dependency locking, cross-platform infrastructure tooling, and CI troubleshooting.
+
 ## Project Structure
 
 ```text
 aws-cloud-resume-challenge/
+├── .github/
+│   └── workflows/
+│       ├── python-tests.yml
+│       ├── deploy-frontend.yml
+│       ├── deploy-backend.yml
+│       └── terraform-validation.yml
 ├── frontend/
 │   ├── index.html
 │   ├── styles.css
@@ -264,14 +399,48 @@ aws-cloud-resume-challenge/
 │   ├── route53.tf
 │   ├── cloudfront.tf
 │   ├── imports.tf
-│   └── outputs.tf
+│   ├── outputs.tf
+│   ├── github_oidc.tf
+│   ├── github_iam.tf
+│   └── .terraform.lock.hcl
 ├── tests/
 │   └── test_lambda_function.py
 ├── docs/
-│   └── terraform/
+│   ├── terraform/
+│   │   ├── 01-environment-setup.md
+│   │   ├── 02-dynamodb.md
+│   │   ├── 03-s3.md
+│   │   ├── 04-iam.md
+│   │   ├── 05-lambda-cloudwatch.md
+│   │   ├── 06-api-gateway.md
+│   │   ├── 07-acm-route53.md
+│   │   ├── 08-cloudfront.md
+│   │   └── 09-final-validation.md
+│   ├── 01-project-setup.md
+│   ├── 02-frontend.md
+│   ├── 03-s3-storage.md
+│   ├── 04-cloudfront.md
+│   ├── 05-custom-domain.md
+│   ├── 06-dynamodb.md
+│   ├── 07-lambda.md
+│   ├── 08-api-gateway.md
+│   ├── 09-visitor-counter.md
+│   ├── 10-python-testing.md
+│   ├── 11-terraform.md
+│   └── 12-cicd.md
 ├── screenshots/
-│   └── terraform/
+│   ├── api-gateway/
+│   ├── cicd/
+│   ├── cloudfront/
+│   ├── dns/
+│   ├── dynamodb/
+│   ├── lambda/
+│   ├── s3/
+│   ├── terraform/
+│   ├── testing/
+│   └── visitor-counter/
 ├── .gitignore
+├── .gitattributes
 ├── requirements-dev.txt
 └── README.md
 ```
@@ -293,7 +462,7 @@ Detailed implementation procedures, configuration screenshots, and verification 
 | 9 | [JavaScript Visitor Counter](docs/09-visitor-counter.md) | Complete |
 | 10 | [Python Unit Testing](docs/10-python-testing.md) | Complete |
 | 11 | [Terraform Infrastructure as Code](docs/11-terraform.md) | Complete |
-| 12 | GitHub Actions CI/CD | Planned |
+| 12 | [GitHub Actions CI/CD](docs/12-cicd.md) | Complete |
 | 13 | CloudWatch Monitoring and Alarms | Planned |
 | 14 | Final Documentation and Project Review | Planned |
 
@@ -303,24 +472,23 @@ Detailed implementation procedures, configuration screenshots, and verification 
 |---|---|
 | Cloud Infrastructure | AWS resource provisioning, serverless architecture, CDN configuration, cloud cost management |
 | Networking | DNS, HTTPS, TLS certificates, DNS delegation, HTTP troubleshooting |
-| Cloud Security | IAM policies, trust relationships, least privilege, encryption, resource-based policies |
-| Infrastructure as Code | Terraform imports, state management, execution plans, dependency management, drift detection |
+| Cloud Security | IAM policies, trust relationships, least privilege, encryption, resource-based policies, OIDC federation, AWS STS |
+| Infrastructure as Code | Terraform imports, state management, execution plans, provider dependency locking, lifecycle management, drift detection, automated configuration validation |
 | Backend Development | Python, Boto3, Lambda, HTTP APIs, JSON, exception handling |
 | Database Management | DynamoDB, NoSQL design, partition keys, atomic updates |
 | Frontend Development | HTML, CSS, JavaScript, Fetch API, asynchronous programming |
-| Testing | pytest, Moto, fixtures, assertions, code coverage, failure simulation |
+| Testing | pytest, Moto, fixtures, assertions, code coverage, coverage artifacts, failure simulation, deployment safety gate testing |
 | Monitoring and Troubleshooting | CloudWatch logs, AWS CLI, PowerShell, curl, browser Developer Tools |
-| Development Practices | Git, GitHub, dependency management, technical documentation, controlled deployments |
+| Development Practices | Git, GitHub, cross-platform dependency management, technical documentation, controlled deployments |
+| CI/CD and DevOps | GitHub Actions, YAML, workflow triggers, path filtering, deployment concurrency, automated S3 and Lambda deployments, CloudFront invalidation, pipeline recovery |
 
 ## Project Status
 
-**11 of 14 implementation phases completed.**
+**12 of 14 implementation phases completed. Phase 12 is implemented and awaiting final security review.**
 
 Upcoming improvements:
 
-- Automated frontend and backend deployment workflows using GitHub Actions.
-- Automated testing within CI/CD pipelines.
-- Secure CI/CD authentication to AWS.
+- Final Phase 12 security review and validation.
 - CloudWatch alarms and monitoring.
 - Final architecture and security review.
 
@@ -332,3 +500,4 @@ Upcoming improvements:
 - [Python Documentation](https://docs.python.org/3/)
 - [pytest Documentation](https://docs.pytest.org/)
 - [Moto Documentation](https://docs.getmoto.org/)
+- [GitHub Actions Documentation](https://docs.github.com/en/actions)
