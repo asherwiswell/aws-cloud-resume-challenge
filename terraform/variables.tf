@@ -16,3 +16,14 @@ variable "environment" {
   type        = string
   default     = "Portfolio"
 }
+
+variable "monitoring_email" {
+  description = "Email address for CloudWatch monitoring notifications"
+  type        = string
+  sensitive   = true
+
+  validation {
+    condition     = can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", var.monitoring_email))
+    error_message = "A valid email address must be provided."
+  }
+}

@@ -70,3 +70,8 @@ output "github_backend_role_arn" {
   description = "IAM role ARN for GitHub Actions backend deployment"
   value       = aws_iam_role.github_backend.arn
 }
+
+output "monitoring_sns_topic_arn" {
+  description = "ARN of the SNS topic used for monitoring alerts"
+  value       = aws_sns_topic.monitoring.arn
+}
