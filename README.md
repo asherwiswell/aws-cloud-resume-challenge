@@ -30,6 +30,11 @@ AWS deployments authenticate through OpenID Connect (OIDC)
 using temporary credentials and resource-specific IAM roles,
 eliminating the need to store long-lived AWS access keys in GitHub.
 
+The project also implements centralized cloud monitoring,
+automated operational notifications, performance analysis,
+and reusable troubleshooting queries using Amazon CloudWatch
+and Amazon SNS.
+
 
 **Live website:** [https://asherwiswell.com](https://asherwiswell.com)
 
@@ -51,6 +56,17 @@ eliminating the need to store long-lived AWS access keys in GitHub.
 - Configured GitHub OIDC federation with temporary AWS credentials and separate resource-specific deployment roles.
 - Verified automated CloudFront cache invalidation and Lambda deployment.
 - Demonstrated that failed backend tests prevent deployment and that Terraform formatting errors are detected automatically.
+- Provisioned seven CloudWatch alarms across Lambda,
+  API Gateway, and DynamoDB.
+- Implemented automated SNS email notifications for
+  alarm and recovery events.
+- Created a centralized CloudWatch dashboard containing
+  eight monitoring widgets.
+- Developed five reusable CloudWatch Logs Insights
+  troubleshooting queries.
+- Validated monitoring notifications through controlled,
+  non-disruptive alarm testing.
+- Expanded Terraform management to 50 AWS resources.
 
 ## Cloud Architecture
 
@@ -66,6 +82,11 @@ flowchart TD
     DB[Amazon DynamoDB]
     IAM[AWS IAM]
     CW[Amazon CloudWatch]
+    AL[CloudWatch Alarms]
+    DASH[CloudWatch Dashboard]
+    LI[CloudWatch Logs Insights]
+    SNS[Amazon SNS]
+    EMAIL[Email Notifications]
 
     U -. DNS Resolution .-> DNS
     DNS -. Alias Records .-> CF
@@ -76,7 +97,17 @@ flowchart TD
     API -->|Lambda Invocation| L
     L -->|Atomic Counter Update| DB
     IAM -. Execution Role and Permissions .-> L
-    L -->|Execution Logs| CW
+
+    L -->|Metrics and Logs| CW
+    API -->|Metrics| CW
+    DB -->|Metrics| CW
+
+    CW --> AL
+    CW --> DASH
+    CW --> LI
+    AL --> DASH
+    AL --> SNS
+    SNS --> EMAIL
 ```
 
 The frontend is delivered through CloudFront using a private S3 origin. JavaScript running in the visitor's browser communicates with an HTTPS API, which invokes a Python Lambda function to update the visitor counter stored in DynamoDB.
@@ -97,14 +128,17 @@ The visitor counter records successful counter requests rather than unique websi
 | Amazon API Gateway | HTTP API and Lambda integration | Implemented |
 | AWS IAM | Identity and access management | Implemented |
 | AWS WAF | CloudFront-associated web protection | Implemented |
-| Amazon CloudWatch | Application logging and log retention | Implemented |
 | Python and Boto3 | Backend development and AWS integration | Implemented |
 | pytest, Moto, pytest-cov | Automated testing and code coverage | Implemented |
 | Terraform | Infrastructure as Code | Implemented |
 | Git and GitHub | Source control and documentation | Implemented |
 | GitHub Actions | CI/CD automation | Implemented |
 | GitHub OIDC and AWS STS | Identity federation and temporary deployment credentials | Implemented |
-| CloudWatch Alarms | Infrastructure and application monitoring | Planned |
+| CloudWatch Alarms | Infrastructure and application monitoring | Implemented |
+| CloudWatch Logs Insights | Log analysis and operational troubleshooting | Implemented |
+| Amazon CloudWatch | Application metrics, execution logging, and log retention | Implemented |
+| Amazon CloudWatch Dashboards | Centralized monitoring | Implemented |
+| Amazon SNS | Automated email notifications | Implemented |
 
 ## Infrastructure as Code
 
@@ -118,14 +152,15 @@ Execution plans were reviewed before applying changes to minimize the risk of un
 |---|---:|
 | Existing AWS resources adopted into Terraform | 28 |
 | Additional CI/CD resources provisioned | 7 |
-| Terraform-managed resources | 35 |
+| Additional monitoring resources provisioned | 15 |
+| Terraform-managed resources | 50 |
 | Terraform data sources | 2 |
-| Terraform outputs | 13 |
+| Terraform outputs | 16 |
 | Existing resources destroyed during migration | 0 |
 | Final configuration validation | Successful |
 | Final infrastructure plan | No changes |
 
-![Terraform Final Validation](screenshots/terraform/validation/terraform-final-no-changes.png)
+![Terraform Final Validation](screenshots/monitoring/terraform-monitoring-final-validation.png)
 
 Terraform configurations are organized by AWS service and use implicit resource dependencies, reusable references, lifecycle protection for selected critical resources, and provider dependency management.
 
@@ -201,6 +236,56 @@ Detailed implementation, troubleshooting, and pipeline safety
 testing are documented in
 [Phase 12 — CI/CD](docs/12-cicd.md).
 
+## Monitoring and Observability
+
+The application implements centralized monitoring and
+automated operational alerting using Amazon CloudWatch
+and Amazon SNS.
+
+All newly provisioned monitoring infrastructure is
+managed through Terraform.
+
+### CloudWatch Alarms
+
+| AWS Service | Monitored Metrics |
+|---|---|
+| Lambda | Errors, Throttles, Duration |
+| API Gateway | 5xx, Latency |
+| DynamoDB | WriteThrottleEvents, SystemErrors |
+
+Seven CloudWatch alarms provide operational visibility
+across the application's backend services.
+
+Amazon SNS delivers email notifications when alarms
+transition into ALARM and OK states.
+
+### Centralized Monitoring Dashboard
+
+A centralized CloudWatch dashboard provides visibility
+into application traffic, execution performance,
+database activity, operational errors, and alarm states.
+
+![CloudWatch Monitoring Dashboard](screenshots/monitoring/cloudwatch-monitoring-dashboard.png)
+
+### Logs Insights
+
+Five reusable CloudWatch Logs Insights queries support:
+
+- Lambda execution analysis.
+- Application error investigation.
+- Execution performance analysis.
+- Slow execution identification.
+- Memory utilization analysis.
+
+### Monitoring Validation
+
+Controlled alarm testing verified notification delivery
+and automatic alarm recovery without intentionally
+disrupting the live application.
+
+Detailed implementation documentation is available in
+[Phase 13 — CloudWatch Monitoring and Alarms](docs/13-monitoring.md).
+
 ## Security Considerations
 
 ### Storage and Data Protection
@@ -257,9 +342,26 @@ The visitor counter API intentionally permits unauthenticated requests. CORS con
 - Separation of infrastructure management from application code deployment.
 - Production deployment jobs restricted to the main branch.
 
+### Monitoring and Operational Security
+
+- Sensitive notification email address excluded from
+  version control.
+- Monitoring dashboards require AWS authentication.
+- SNS topic access permissions reviewed.
+- CloudWatch alarm actions restricted to the intended
+  SNS notification topic.
+- Lambda execution logs retained for 30 days.
+- Sensitive notification links removed from public
+  documentation screenshots.
+- Monitoring infrastructure validated through Terraform
+  and GitHub Actions.
+
 ### Current Security Limitations
 
 Both deployment roles trust the same repository and main branch identity rather than individual workflows. GitHub Actions dependencies use major-version tags rather than immutable commit SHAs. Terraform state remains local, and automated rollback is not implemented. These are opportunities for future hardening.
+
+The monitoring SNS topic does not currently use topic-level server-side encryption. Sensitive Terraform input values may remain present in local state files despite being
+excluded from version control. Additional security hardening could include encrypted remote state storage and KMS-based SNS encryption.
 
 ## Automated Testing
 
@@ -368,6 +470,61 @@ Terraform validation failed on the Linux runner because the installed provider p
 
 **Skills demonstrated:** Terraform provider dependency locking, cross-platform infrastructure tooling, and CI troubleshooting.
 
+### CloudWatch Metric Dimensions and Alarm Configuration
+
+During monitoring implementation, service-specific CloudWatch
+metrics and dimension combinations were evaluated across
+Lambda, API Gateway, and DynamoDB.
+
+The alarm configurations were tailored to the HTTP API,
+Lambda function, and DynamoDB UpdateItem operation. Missing
+metric data was configured as non-breaching to accommodate
+the application's intermittent traffic patterns.
+
+Metric configurations and alarm states were verified using
+the AWS CLI and CloudWatch console.
+
+**Skills demonstrated:** CloudWatch metric analysis, metric
+dimensions, alarm configuration, serverless monitoring,
+and Terraform resource management.
+
+### Lambda Performance and Log Analysis
+
+CloudWatch Logs Insights queries were developed to analyze
+Lambda execution reports, identify potential application
+errors, investigate slow executions, and evaluate memory
+utilization.
+
+Execution duration statistics, including average, maximum,
+and 95th percentile measurements, were used to establish
+visibility into application performance.
+
+Five reusable query definitions were provisioned through
+Terraform and validated against existing Lambda logs.
+
+**Skills demonstrated:** Log analysis, CloudWatch Logs
+Insights, query development, performance analysis,
+resource utilization, and operational troubleshooting.
+
+### Controlled Alarm Testing and Notification Recovery
+
+Controlled alarm state changes were performed across Lambda,
+API Gateway, and DynamoDB to validate the monitoring
+notification system without disrupting the live application.
+
+CloudWatch alarm history and SNS email notifications were
+reviewed to verify alarm transitions, notification delivery,
+and automatic recovery to the OK state.
+
+Application functionality and Terraform infrastructure
+consistency were verified following testing. Actual metric
+threshold breaches were not induced during these tests.
+
+**Skills demonstrated:** Operational testing, incident
+response validation, CloudWatch alarm history analysis,
+SNS notification troubleshooting, and non-disruptive
+change management.
+
 ## Project Structure
 
 ```text
@@ -400,6 +557,10 @@ aws-cloud-resume-challenge/
 │   ├── cloudfront.tf
 │   ├── imports.tf
 │   ├── outputs.tf
+│   ├── sns.tf
+│   ├── alarms.tf
+│   ├── dashboard.tf
+│   ├── logs_insights.tf
 │   ├── github_oidc.tf
 │   ├── github_iam.tf
 │   └── .terraform.lock.hcl
@@ -427,7 +588,8 @@ aws-cloud-resume-challenge/
 │   ├── 09-visitor-counter.md
 │   ├── 10-python-testing.md
 │   ├── 11-terraform.md
-│   └── 12-cicd.md
+│   ├── 12-cicd.md
+│   └── 13-monitoring.md
 ├── screenshots/
 │   ├── api-gateway/
 │   ├── cicd/
@@ -435,6 +597,7 @@ aws-cloud-resume-challenge/
 │   ├── dns/
 │   ├── dynamodb/
 │   ├── lambda/
+│   ├── monitoring/
 │   ├── s3/
 │   ├── terraform/
 │   ├── testing/
@@ -463,7 +626,7 @@ Detailed implementation procedures, configuration screenshots, and verification 
 | 10 | [Python Unit Testing](docs/10-python-testing.md) | Complete |
 | 11 | [Terraform Infrastructure as Code](docs/11-terraform.md) | Complete |
 | 12 | [GitHub Actions CI/CD](docs/12-cicd.md) | Complete |
-| 13 | CloudWatch Monitoring and Alarms | Planned |
+| 13 | [CloudWatch Monitoring and Alarms](docs/13-monitoring.md) | Complete |
 | 14 | Final Documentation and Project Review | Planned |
 
 ## Skills Demonstrated
@@ -478,19 +641,29 @@ Detailed implementation procedures, configuration screenshots, and verification 
 | Database Management | DynamoDB, NoSQL design, partition keys, atomic updates |
 | Frontend Development | HTML, CSS, JavaScript, Fetch API, asynchronous programming |
 | Testing | pytest, Moto, fixtures, assertions, code coverage, coverage artifacts, failure simulation, deployment safety gate testing |
-| Monitoring and Troubleshooting | CloudWatch logs, AWS CLI, PowerShell, curl, browser Developer Tools |
+| Monitoring and Troubleshooting | CloudWatch Metrics, CloudWatch Logs, CloudWatch Alarms, CloudWatch Dashboards, Logs Insights, SNS notifications, performance analysis, controlled alarm testing, operational troubleshooting |
 | Development Practices | Git, GitHub, cross-platform dependency management, technical documentation, controlled deployments |
 | CI/CD and DevOps | GitHub Actions, YAML, workflow triggers, path filtering, deployment concurrency, automated S3 and Lambda deployments, CloudFront invalidation, pipeline recovery |
+| Cloud Cost Management | AWS Budgets, billing analysis, on-demand resource utilization, log retention management, monitoring cost optimization |
 
 ## Project Status
 
-**12 of 14 implementation phases completed. Phase 12 is implemented and awaiting final security review.**
+**13 of 14 implementation phases completed.**
+
+All planned application infrastructure, security controls,
+automated testing, CI/CD pipelines, and monitoring resources
+have been implemented.
+
+The remaining phase focuses on final project review,
+architecture validation, documentation refinement,
+and professional portfolio presentation.
 
 Upcoming improvements:
 
-- Final Phase 12 security review and validation.
-- CloudWatch alarms and monitoring.
 - Final architecture and security review.
+- Comprehensive project validation.
+- Final documentation and README refinement.
+- Professional portfolio presentation.
 
 ## References
 
@@ -501,3 +674,8 @@ Upcoming improvements:
 - [pytest Documentation](https://docs.pytest.org/)
 - [Moto Documentation](https://docs.getmoto.org/)
 - [GitHub Actions Documentation](https://docs.github.com/en/actions)
+- [Amazon CloudWatch Documentation](https://docs.aws.amazon.com/cloudwatch/)
+- [Amazon SNS Documentation](https://docs.aws.amazon.com/sns/)
+- [CloudWatch Logs Insights](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html)
+- [Amazon CloudWatch Pricing](https://aws.amazon.com/cloudwatch/pricing/)
+- [Amazon SNS Pricing](https://aws.amazon.com/sns/pricing/)
