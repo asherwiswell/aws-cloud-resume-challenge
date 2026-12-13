@@ -167,3 +167,72 @@ resource "aws_cloudwatch_metric_alarm" "api_gateway_latency" {
     ManagedBy   = "Terraform"
   }
 }
+
+resource "aws_cloudwatch_metric_alarm" "dynamodb_write_throttles" {
+  alarm_name          = "cloud-resume-dynamodb-write-throttles"
+  alarm_description   = "Detects throttled write operations on the visitor counter table"
+  namespace           = "AWS/DynamoDB"
+  metric_name         = "WriteThrottleEvents"
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 1
+  datapoints_to_alarm = 1
+  threshold           = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+  actions_enabled     = true
+
+  dimensions = {
+    TableName = aws_dynamodb_table.visitor_counter.name
+  }
+
+  alarm_actions = [
+    aws_sns_topic.monitoring.arn
+  ]
+
+  ok_actions = [
+    aws_sns_topic.monitoring.arn
+  ]
+
+  tags = {
+    Name        = "CloudResumeDynamoDBWriteThrottles"
+    Project     = "CloudResumeChallenge"
+    Environment = var.environment
+    ManagedBy   = "Terraform"
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "dynamodb_system_errors" {
+  alarm_name          = "cloud-resume-dynamodb-system-errors"
+  alarm_description   = "Detects DynamoDB system errors during visitor counter updates"
+  namespace           = "AWS/DynamoDB"
+  metric_name         = "SystemErrors"
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 1
+  datapoints_to_alarm = 1
+  threshold           = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching"
+  actions_enabled     = true
+
+  dimensions = {
+    TableName = aws_dynamodb_table.visitor_counter.name
+    Operation = "UpdateItem"
+  }
+
+  alarm_actions = [
+    aws_sns_topic.monitoring.arn
+  ]
+
+  ok_actions = [
+    aws_sns_topic.monitoring.arn
+  ]
+
+  tags = {
+    Name        = "CloudResumeDynamoDBSystemErrors"
+    Project     = "CloudResumeChallenge"
+    Environment = var.environment
+    ManagedBy   = "Terraform"
+  }
+}
