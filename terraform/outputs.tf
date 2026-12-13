@@ -75,3 +75,13 @@ output "monitoring_sns_topic_arn" {
   description = "ARN of the SNS topic used for monitoring alerts"
   value       = aws_sns_topic.monitoring.arn
 }
+
+output "cloudwatch_dashboard_name" {
+  description = "Name of the Cloud Resume monitoring dashboard"
+  value       = aws_cloudwatch_dashboard.monitoring.dashboard_name
+}
+
+output "cloudwatch_dashboard_url" {
+  description = "AWS Console URL for the monitoring dashboard"
+  value       = "https://${var.aws_region}.console.aws.amazon.com/cloudwatch/home?region=${var.aws_region}#dashboards:name=${aws_cloudwatch_dashboard.monitoring.dashboard_name}"
+}
