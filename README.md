@@ -5,7 +5,8 @@
 ![Python](https://img.shields.io/badge/Python-Backend-3776AB)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![pytest](https://img.shields.io/badge/pytest-Testing-0A9EDC)
-![Status](https://img.shields.io/badge/Status-In%20Development-blue)
+![Status](https://img.shields.io/badge/Status-Complete-brightgreen)
+![Release](https://img.shields.io/github/v/release/asherwiswell/aws-cloud-resume-challenge)
 
 [![Python Tests](https://github.com/asherwiswell/aws-cloud-resume-challenge/actions/workflows/python-tests.yml/badge.svg?branch=main)](https://github.com/asherwiswell/aws-cloud-resume-challenge/actions/workflows/python-tests.yml)
 [![Frontend Deployment](https://github.com/asherwiswell/aws-cloud-resume-challenge/actions/workflows/deploy-frontend.yml/badge.svg?branch=main)](https://github.com/asherwiswell/aws-cloud-resume-challenge/actions/workflows/deploy-frontend.yml)
@@ -13,60 +14,52 @@
 [![Terraform Validation](https://github.com/asherwiswell/aws-cloud-resume-challenge/actions/workflows/terraform-validation.yml/badge.svg?branch=main)](https://github.com/asherwiswell/aws-cloud-resume-challenge/actions/workflows/terraform-validation.yml)
 
 
-## Project Overview
+## Overview
 
-A secure, serverless résumé website built on Amazon Web Services (AWS), incorporating cloud infrastructure, networking, identity and access management, serverless computing, automated testing, and Infrastructure as Code (IaC).
+The AWS Cloud Resume Challenge is an end-to-end cloud computing portfolio project demonstrating the design, deployment, security, automation, monitoring, and maintenance of a publicly accessible serverless application on Amazon Web Services.
 
-This project is based on the Cloud Resume Challenge created by Forrest Brazeal and demonstrates practical cloud computing skills through the design, deployment, security, troubleshooting, and management of a live cloud application.
+The application hosts a professional résumé website using Amazon S3 and CloudFront, with a serverless visitor counter powered by API Gateway, AWS Lambda, and DynamoDB.
 
-This project is part of my professional cloud computing portfolio and complements my Bachelor of Science in Cloud Computing studies at Western Governors University.
+The underlying infrastructure is managed through Terraform, while GitHub Actions provides automated application testing, infrastructure validation, and secure continuous deployment using OpenID Connect authentication.
 
-The project implements automated CI/CD pipelines using GitHub
-Actions to perform Python unit testing, code coverage reporting,
-frontend deployment, backend deployment, CloudFront cache
-invalidation, and Terraform configuration validation.
+Operational visibility is provided through CloudWatch metrics, alarms, dashboards, Logs Insights, and Amazon SNS notifications.
 
-AWS deployments authenticate through OpenID Connect (OIDC)
-using temporary credentials and resource-specific IAM roles,
-eliminating the need to store long-lived AWS access keys in GitHub.
-
-The project also implements centralized cloud monitoring,
-automated operational notifications, performance analysis,
-and reusable troubleshooting queries using Amazon CloudWatch
-and Amazon SNS.
-
-
-**Live website:** [https://asherwiswell.com](https://asherwiswell.com)
+**Live Website:** [asherwiswell.com](https://asherwiswell.com)
 
 ![Live Resume Website](screenshots/dns/custom-domain-website.png)
 
+## Table of Contents
+
+- [Key Accomplishments](#key-accomplishments)
+- [Cloud Architecture](#cloud-architecture)
+- [Technologies Used](#technologies-used)
+- [Infrastructure as Code](#infrastructure-as-code)
+- [Continuous Integration and Continuous Deployment](#continuous-integration-and-continuous-deployment)
+- [Monitoring and Observability](#monitoring-and-observability)
+- [Security Considerations](#security-considerations)
+- [Automated Testing](#automated-testing)
+- [Troubleshooting Highlights](#troubleshooting-highlights)
+- [Project Structure](#project-structure)
+- [Implementation Documentation](#implementation-documentation)
+- [Skills Demonstrated](#skills-demonstrated)
+- [Project Status](#project-status)
+- [References](#references)
+
 ## Key Accomplishments
 
-- Designed and deployed a secure, serverless website using AWS.
-- Configured private S3 storage with CloudFront Origin Access Control.
-- Implemented custom DNS, TLS certificates, and HTTPS connectivity.
-- Developed a Python-based serverless visitor counter using Lambda, API Gateway, and DynamoDB.
-- Implemented least-privilege IAM policies and resource-based access controls.
-- Developed automated Python tests using pytest and Moto.
-- Migrated 28 existing AWS resources into Terraform management without destroying existing infrastructure.
-- Diagnosed and resolved infrastructure configuration discrepancies and application integration issues.
-- Verified infrastructure consistency through a final Terraform execution plan containing no changes.
-- Provisioned seven additional Terraform-managed resources to support secure CI/CD authentication and deployment.
-- Implemented four GitHub Actions workflows for automated testing, frontend and backend deployment, and Terraform validation.
-- Configured GitHub OIDC federation with temporary AWS credentials and separate resource-specific deployment roles.
-- Verified automated CloudFront cache invalidation and Lambda deployment.
-- Demonstrated that failed backend tests prevent deployment and that Terraform formatting errors are detected automatically.
-- Provisioned seven CloudWatch alarms across Lambda,
-  API Gateway, and DynamoDB.
-- Implemented automated SNS email notifications for
-  alarm and recovery events.
-- Created a centralized CloudWatch dashboard containing
-  eight monitoring widgets.
-- Developed five reusable CloudWatch Logs Insights
-  troubleshooting queries.
-- Validated monitoring notifications through controlled,
-  non-disruptive alarm testing.
-- Expanded Terraform management to 50 AWS resources.
+- Designed and deployed a publicly accessible serverless AWS application.
+- Implemented secure static website hosting using Amazon S3, CloudFront, and Origin Access Control.
+- Configured custom domain integration, DNS resolution, HTTPS encryption, and AWS WAF protection.
+- Developed a Python-based serverless visitor counter using API Gateway, Lambda, and DynamoDB.
+- Implemented six automated Python unit tests using pytest and Moto.
+- Imported 28 existing AWS resources into Terraform and expanded the managed infrastructure to 50 resources.
+- Developed four GitHub Actions workflows for automated testing, deployment, and infrastructure validation.
+- Implemented GitHub OIDC authentication with dedicated, resource-scoped AWS deployment roles.
+- Configured seven CloudWatch alarms, an eight-widget monitoring dashboard, five saved Logs Insights queries, and SNS notifications.
+- Validated infrastructure consistency through Terraform execution plans.
+- Investigated application deployment integrity using SHA-256 comparisons, Git object hashing, and cross-platform line-ending analysis.
+- Demonstrated technical troubleshooting through application debugging, IAM configuration analysis, deployment recovery, and controlled operational testing.
+- Produced comprehensive implementation documentation covering all 14 project phases.
 
 ## Cloud Architecture
 
@@ -160,7 +153,7 @@ Execution plans were reviewed before applying changes to minimize the risk of un
 | Final configuration validation | Successful |
 | Final infrastructure plan | No changes |
 
-![Terraform Final Validation](screenshots/monitoring/terraform-monitoring-final-validation.png)
+![Terraform Final Validation](screenshots/final-review/terraform-project-final-validation.png)
 
 Terraform configurations are organized by AWS service and use implicit resource dependencies, reusable references, lifecycle protection for selected critical resources, and provider dependency management.
 
@@ -231,6 +224,18 @@ Controlled failure testing confirmed that failed backend tests skip Lambda deplo
 ### Deployment Verification
 
 ![Successful Backend CI/CD Pipeline](screenshots/cicd/github-actions-backend-deploy-success.png)
+
+### Application Deployment Integrity
+
+Deployed application source files were retrieved directly
+from Amazon S3 and AWS Lambda for integrity verification.
+
+Cross-platform line-ending differences were investigated
+using SHA-256 hashes, normalized source comparisons,
+and Git object hashing.
+
+![Application Deployment Integrity](screenshots/final-review/application-deployment-integrity.png)
+
 
 Detailed implementation, troubleshooting, and pipeline safety
 testing are documented in
@@ -406,6 +411,16 @@ Generate a code coverage report:
 
 **Detailed documentation:** [Python Unit Testing](docs/10-python-testing.md)
 
+Local administrative AWS access currently relies on an
+IAM user with MFA-authenticated temporary session
+credentials. Future improvements could include migrating
+administrative access to federated identity management
+and eliminating long-lived local access keys.
+
+The project has undergone configuration and security
+control reviews but has not undergone a formal penetration
+test or independent security certification.
+
 ## Troubleshooting Highlights
 
 ### API Gateway CORS Issue
@@ -525,6 +540,50 @@ response validation, CloudWatch alarm history analysis,
 SNS notification troubleshooting, and non-disruptive
 change management.
 
+### Frontend JavaScript and Missing Asset Troubleshooting
+
+Final browser-based application validation identified a JavaScript declaration error caused by duplicate script references, along with a failed favicon request.
+
+Browser developer tools and PowerShell source inspection were used to identify the underlying issues. The duplicate script reference was removed, and a lightweight SVG favicon was created and explicitly referenced in the HTML document.
+
+The corrections were deployed through the existing GitHub Actions frontend deployment workflow.
+
+Additional browser console warnings were investigated through isolated browser testing, suggesting that certain warnings originated from the local browser environment rather than the deployed application.
+
+**Skills demonstrated:** Browser developer tools, JavaScript troubleshooting, HTML debugging, environmental isolation, root cause analysis, and automated deployment.
+
+### Terraform Refresh-Only Exit Code Discrepancy
+
+During final infrastructure validation, a Terraform refresh-only plan reported no infrastructure drift but returned a detailed exit code of 2.
+
+A standard Terraform execution plan was performed to independently verify infrastructure consistency.
+
+The standard plan reported no changes and returned the expected exit code of 0. No infrastructure modifications were required, and the underlying cause of the refresh-only discrepancy was not definitively established.
+
+**Skills demonstrated:** Terraform drift detection, CLI exit code analysis, infrastructure validation, and non-destructive troubleshooting.
+
+### Cross-Platform Deployment Integrity Verification
+
+Final SHA-256 comparisons between local application source files and deployed S3 and Lambda files initially reported hash mismatches.
+
+Git line-ending inspection revealed that the Windows working directory used CRLF line endings while committed source files used LF line endings.
+
+After normalizing line endings in memory, all four frontend files and the Lambda source file were confirmed to contain matching decoded source content.
+
+Git object hashing without normalization filters was used to perform exact comparisons against the committed repository source. The deployed Lambda source matched its committed Git object exactly.
+
+The investigation did not require application redeployment or infrastructure changes.
+
+**Skills demonstrated:** SHA-256 integrity verification, Git object hashing, line-ending normalization, cross-platform development, CI/CD troubleshooting, and deployed application validation.
+
+### CloudWatch Logs Insights API Parameter Validation
+
+A CloudWatch Logs Insights query definition lookup initially failed because the query-name prefix contained a trailing forward slash.
+
+The AWS CLI error was analyzed, and the query prefix was corrected without modifying the underlying saved query definitions.
+
+**Skills demonstrated:** AWS CLI troubleshooting, API error interpretation, parameter validation, and non-destructive problem resolution.
+
 ## Project Structure
 
 ```text
@@ -536,6 +595,7 @@ aws-cloud-resume-challenge/
 │       ├── deploy-backend.yml
 │       └── terraform-validation.yml
 ├── frontend/
+│   ├── favicon.svg
 │   ├── index.html
 │   ├── styles.css
 │   └── script.js
@@ -561,6 +621,7 @@ aws-cloud-resume-challenge/
 │   ├── alarms.tf
 │   ├── dashboard.tf
 │   ├── logs_insights.tf
+│   ├── main.tf
 │   ├── github_oidc.tf
 │   ├── github_iam.tf
 │   └── .terraform.lock.hcl
@@ -589,13 +650,15 @@ aws-cloud-resume-challenge/
 │   ├── 10-python-testing.md
 │   ├── 11-terraform.md
 │   ├── 12-cicd.md
-│   └── 13-monitoring.md
+│   ├── 13-monitoring.md
+│   └── 14-final-review.md
 ├── screenshots/
 │   ├── api-gateway/
 │   ├── cicd/
 │   ├── cloudfront/
 │   ├── dns/
 │   ├── dynamodb/
+│   ├── final-review/
 │   ├── lambda/
 │   ├── monitoring/
 │   ├── s3/
@@ -627,7 +690,7 @@ Detailed implementation procedures, configuration screenshots, and verification 
 | 11 | [Terraform Infrastructure as Code](docs/11-terraform.md) | Complete |
 | 12 | [GitHub Actions CI/CD](docs/12-cicd.md) | Complete |
 | 13 | [CloudWatch Monitoring and Alarms](docs/13-monitoring.md) | Complete |
-| 14 | Final Documentation and Project Review | Planned |
+| 14 | [Final Documentation and Project Review](docs/14-final-review.md) | Complete |
 
 ## Skills Demonstrated
 
@@ -641,41 +704,59 @@ Detailed implementation procedures, configuration screenshots, and verification 
 | Database Management | DynamoDB, NoSQL design, partition keys, atomic updates |
 | Frontend Development | HTML, CSS, JavaScript, Fetch API, asynchronous programming |
 | Testing | pytest, Moto, fixtures, assertions, code coverage, coverage artifacts, failure simulation, deployment safety gate testing |
-| Monitoring and Troubleshooting | CloudWatch Metrics, CloudWatch Logs, CloudWatch Alarms, CloudWatch Dashboards, Logs Insights, SNS notifications, performance analysis, controlled alarm testing, operational troubleshooting |
-| Development Practices | Git, GitHub, cross-platform dependency management, technical documentation, controlled deployments |
+| Monitoring and Troubleshooting | CloudWatch Metrics, CloudWatch Logs, CloudWatch Alarms, CloudWatch Dashboards, Logs Insights, SNS notifications, performance analysis, controlled alarm testing, browser developer tools, AWS CLI troubleshooting, root cause analysis |
+| Development Practices | Git, GitHub, cross-platform dependency management, Git line-ending normalization, Git object hashing, SHA-256 integrity verification, technical documentation, controlled deployments |
 | CI/CD and DevOps | GitHub Actions, YAML, workflow triggers, path filtering, deployment concurrency, automated S3 and Lambda deployments, CloudFront invalidation, pipeline recovery |
 | Cloud Cost Management | AWS Budgets, billing analysis, on-demand resource utilization, log retention management, monitoring cost optimization |
 
 ## Project Status
 
-**13 of 14 implementation phases completed.**
+**Complete — 14 of 14 implementation phases completed.**
 
-All planned application infrastructure, security controls,
-automated testing, CI/CD pipelines, and monitoring resources
-have been implemented.
+**Initial Release:** v1.0.0  
+**Completion Date:** December 19, 2026
 
-The remaining phase focuses on final project review,
-architecture validation, documentation refinement,
-and professional portfolio presentation.
+The AWS Cloud Resume Challenge has been completed as an end-to-end cloud infrastructure, automation, security, and operational monitoring portfolio project.
 
-Upcoming improvements:
+All planned application infrastructure, security controls, automated testing, CI/CD pipelines, and monitoring resources have been implemented.
 
-- Final architecture and security review.
-- Comprehensive project validation.
-- Final documentation and README refinement.
-- Professional portfolio presentation.
+The final project review included application functionality testing, infrastructure drift detection, deployment integrity verification, security configuration review, operational validation, repository auditing, and comprehensive technical documentation.
 
-## References
+### Final Implementation Summary
 
-- [Cloud Resume Challenge](https://cloudresumechallenge.dev/)
-- [AWS Documentation](https://docs.aws.amazon.com/)
-- [Terraform Documentation](https://developer.hashicorp.com/terraform/docs)
-- [Python Documentation](https://docs.python.org/3/)
-- [pytest Documentation](https://docs.pytest.org/)
-- [Moto Documentation](https://docs.getmoto.org/)
-- [GitHub Actions Documentation](https://docs.github.com/en/actions)
-- [Amazon CloudWatch Documentation](https://docs.aws.amazon.com/cloudwatch/)
-- [Amazon SNS Documentation](https://docs.aws.amazon.com/sns/)
-- [CloudWatch Logs Insights](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html)
-- [Amazon CloudWatch Pricing](https://aws.amazon.com/cloudwatch/pricing/)
-- [Amazon SNS Pricing](https://aws.amazon.com/sns/pricing/)
+| Component | Result |
+|---|---:|
+| Implementation phases completed | 14 |
+| Terraform-managed resources | 50 |
+| Existing resources imported into Terraform | 28 |
+| Terraform data sources | 2 |
+| Terraform outputs | 16 |
+| Terraform configuration files | 21 |
+| Automated GitHub Actions workflows | 4 |
+| GitHub OIDC deployment roles | 2 |
+| Automated Python unit tests | 6 |
+| CloudWatch alarms | 7 |
+| Monitoring dashboard widgets | 8 |
+| Saved Logs Insights queries | 5 |
+| SNS notification topics | 1 |
+| Technical documentation files, including README | 24 |
+| Documented troubleshooting scenarios | 15 |
+| Final Terraform execution plan | No changes |
+
+The project remains publicly accessible and serves as a demonstration of practical cloud computing, Infrastructure as Code, DevOps, cloud security, and operational troubleshooting skills.
+
+### Future Enhancements
+
+- Secure remote Terraform state management.
+- Automated infrastructure planning and approval workflows.
+- Continuous dependency vulnerability scanning.
+- Immutable GitHub Actions dependency pinning.
+- Automated application rollback capabilities.
+- Expanded integration and end-to-end testing.
+- Additional API abuse prevention controls.
+- Enhanced visitor analytics.
+- Expanded operational incident response procedures.
+
+These enhancements are outside the completed implementation scope and represent opportunities for continued development and production-oriented hardening.
+
+**Live Application:** [asherwiswell.com](https://asherwiswell.com)
